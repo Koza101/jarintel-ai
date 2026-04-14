@@ -594,11 +594,18 @@ export default function CommandCenter() {
           )}
         </nav>
 
+        {/* DEMO NOTICE */}
+        <div style={{ background: '#0a0800', borderBottom: '0.5px solid #332200', padding: '8px 20px', textAlign: 'center', marginTop: '65px' }}>
+          <span style={{ fontFamily: "'Space Mono', monospace", fontSize: '10px', letterSpacing: '0.1em', color: '#aa7700' }}>
+            // DEMO MODE &mdash; This dashboard is pre-loaded with sample law enforcement data for demonstration purposes. All personnel names and incidents are fictional.
+          </span>
+        </div>
+
         {/* TWO-COLUMN LAYOUT */}
-        <div className="cc-layout" style={{ display: 'flex', paddingTop: '65px', minHeight: '100vh' }}>
+        <div className="cc-layout" style={{ display: 'flex', minHeight: 'calc(100vh - 65px - 34px)' }}>
 
           {/* LEFT SIDEBAR */}
-          <div className="cc-sidebar" style={{ width: '280px', minWidth: '280px', borderRight: '0.5px solid #1a1a1a', display: 'flex', flexDirection: 'column', height: 'calc(100vh - 65px)', position: 'sticky', top: '65px' }}>
+          <div className="cc-sidebar" style={{ width: '280px', minWidth: '280px', borderRight: '0.5px solid #1a1a1a', display: 'flex', flexDirection: 'column', height: 'calc(100vh - 99px)', position: 'sticky', top: '99px' }}>
             <div style={{ padding: '24px 20px 16px' }}>
               <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '12px', fontWeight: 700, color: '#fff', letterSpacing: '0.04em', marginBottom: '4px' }}>{reports.length > 0 && reports[0].agency ? reports[0].agency : '// COMMAND CENTER'}</div>
               {reports.length > 0 && reports[0].agency && <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.2em', color: '#666', textTransform: 'uppercase' }}>// Command Center</div>}
@@ -675,7 +682,7 @@ export default function CommandCenter() {
           </div>
 
           {/* MAIN AREA — CHAT */}
-          <div className="cc-main" style={{ flex: 1, display: 'flex', flexDirection: 'column', height: 'calc(100vh - 65px)' }}>
+          <div className="cc-main" style={{ flex: 1, display: 'flex', flexDirection: 'column', height: 'calc(100vh - 99px)' }}>
 
             {/* Header bar */}
             <div style={{ padding: '20px 28px', borderBottom: '0.5px solid #1a1a1a', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
