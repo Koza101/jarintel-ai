@@ -4,7 +4,24 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end()
 
   try {
-    // Clear existing seed data
+    // Check if reports already exist
+    const { count, error: countError } = await supabaseAdmin
+      .from('command_center_reports')
+      .select('*', { count: 'exact', head: true })
+
+    if (countError) throw countError
+
+    const force = req.body?.force === true
+
+    if (count > 0 && !force) {
+      return res.status(200).json({
+        exists: true,
+        count,
+        message: `Database already contains ${count} reports. Send force=true to clear and re-seed.`,
+      })
+    }
+
+    // Clear existing data
     await supabaseAdmin.from('command_center_reports').delete().neq('id', '00000000-0000-0000-0000-000000000000')
 
     const reports = [

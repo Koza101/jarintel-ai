@@ -308,12 +308,9 @@ export default function CommandCenter() {
   const [chatLoading, setChatLoading] = useState(false)
   const [seeding, setSeeding] = useState(false)
   const [seedSuccess, setSeedSuccess] = useState(false)
-  const [showAddModal, setShowAddModal] = useState(false)
-  const [addForm, setAddForm] = useState({ report_type: 'Performance Evaluation', subject_name: '', submitted_by: '', report_date: '', phase: '', notes: '' })
-  const [addFile, setAddFile] = useState(null)
-  const [addLoading, setAddLoading] = useState(false)
-  const [addError, setAddError] = useState('')
+  const [seedConfirm, setSeedConfirm] = useState(false)
   const chatEndRef = useRef(null)
+  const fileInputRef = useRef(null)
 
   const navItems = [
     { label: 'Home', href: '/' },
@@ -381,6 +378,7 @@ export default function CommandCenter() {
       if (res.ok) {
         const data = await res.json()
         setMessages(prev => [...prev, { role: 'assistant', text: data.response }])
+        processAssistantResponse(data.response)
       } else {
         setMessages(prev => [...prev, { role: 'assistant', text: 'Error: Failed to get response.' }])
       }
@@ -390,11 +388,47 @@ export default function CommandCenter() {
     setChatLoading(false)
   }
 
-  async function seedData() {
+  async function seedData(force = false) {
+    if (!force) {
+      // First call — check if data exists
+      setSeeding(true)
+      setSeedSuccess(false)
+      setSeedConfirm(false)
+      try {
+        const res = await fetch('/api/command-center/seed', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ force: false }),
+        })
+        if (res.ok) {
+          const data = await res.json()
+          if (data.exists) {
+            setSeedConfirm(true)
+            setSeeding(false)
+            return
+          }
+          // No existing data — seed succeeded
+          const rpts = await fetchReports()
+          if (rpts.length > 0) generateBriefing()
+          setSeedSuccess(true)
+          setTimeout(() => setSeedSuccess(false), 4000)
+        }
+      } catch (err) {
+        console.error('Seed failed:', err)
+      }
+      setSeeding(false)
+      return
+    }
+
+    // Force seed — clear and re-seed
     setSeeding(true)
-    setSeedSuccess(false)
+    setSeedConfirm(false)
     try {
-      const res = await fetch('/api/command-center/seed', { method: 'POST' })
+      const res = await fetch('/api/command-center/seed', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ force: true }),
+      })
       if (res.ok) {
         const rpts = await fetchReports()
         if (rpts.length > 0) generateBriefing()
@@ -407,53 +441,74 @@ export default function CommandCenter() {
     setSeeding(false)
   }
 
-  async function handleAddReport(e) {
-    e.preventDefault()
-    setAddLoading(true)
-    setAddError('')
-    let notes = addForm.notes
+  async function handleFileUpload(file) {
+    if (!file) return
+    const isImage = file.type.startsWith('image/')
+    let content
 
-    // Read file contents if uploaded
-    if (addFile) {
-      try {
-        const text = await addFile.text()
-        notes = text + (notes ? '\n\n---\nAdditional notes:\n' + notes : '')
-      } catch {
-        setAddError('Failed to read uploaded file.')
-        setAddLoading(false)
-        return
+    try {
+      if (isImage) {
+        // Read as base64 for images
+        const buffer = await file.arrayBuffer()
+        const bytes = new Uint8Array(buffer)
+        let binary = ''
+        for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i])
+        content = btoa(binary)
+      } else {
+        content = await file.text()
       }
-    }
-
-    if (!notes.trim()) {
-      setAddError('Please provide notes or upload a file.')
-      setAddLoading(false)
+    } catch {
+      setMessages(prev => [...prev, { role: 'assistant', text: 'Error: Could not read the uploaded file.' }])
       return
     }
 
+    const userMsg = `I have uploaded a document for processing: ${file.name}`
+    setMessages(prev => [...prev, { role: 'user', text: userMsg }])
+    setChatLoading(true)
+
     try {
-      const res = await fetch('/api/command-center/add-report', {
+      const res = await fetch('/api/command-center/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...addForm, notes }),
+        body: JSON.stringify({
+          message: userMsg,
+          fileContent: content,
+          fileName: file.name,
+        }),
       })
       if (res.ok) {
         const data = await res.json()
-        const rpts = await fetchReports()
-        if (rpts.length > 0) generateBriefing()
-        setShowAddModal(false)
-        setAddForm({ report_type: 'Performance Evaluation', subject_name: '', submitted_by: '', report_date: '', phase: '', notes: '' })
-        setAddFile(null)
-        // Auto-select the new report
-        if (data.report) setSelectedReport(data.report)
+        setMessages(prev => [...prev, { role: 'assistant', text: data.response }])
       } else {
-        const err = await res.json()
-        setAddError(err.error || 'Failed to add report.')
+        setMessages(prev => [...prev, { role: 'assistant', text: 'Error: Failed to process file.' }])
       }
     } catch {
-      setAddError('Network error.')
+      setMessages(prev => [...prev, { role: 'assistant', text: 'Error: Network failure.' }])
     }
-    setAddLoading(false)
+    setChatLoading(false)
+  }
+
+  // Check assistant responses for SAVE_REPORT command and auto-save
+  async function processAssistantResponse(text) {
+    const match = text.match(/SAVE_REPORT:(\{.*\})/)
+    if (!match) return
+
+    try {
+      const reportData = JSON.parse(match[1])
+      const res = await fetch('/api/command-center/add-report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(reportData),
+      })
+      if (res.ok) {
+        const data = await res.json()
+        await fetchReports()
+        generateBriefing()
+        if (data.report) setSelectedReport(data.report)
+      }
+    } catch (err) {
+      console.error('Auto-save failed:', err)
+    }
   }
 
   const filtered = reports.filter(r => {
@@ -548,29 +603,55 @@ export default function CommandCenter() {
 
             {/* SEED DEMO DATA — top of sidebar */}
             <div style={{ padding: '0 20px 16px' }}>
-              <button
-                onClick={seedData}
-                disabled={seeding}
-                style={{
-                  width: '100%',
-                  padding: '12px',
-                  background: 'transparent',
-                  border: '1px solid #fff',
-                  color: seeding ? '#555' : '#fff',
-                  fontFamily: "'Space Mono', monospace",
-                  fontSize: '14px',
-                  letterSpacing: '0.1em',
-                  cursor: seeding ? 'default' : 'pointer',
-                }}
-                onMouseEnter={e => { if (!seeding) { e.currentTarget.style.background = '#111' } }}
-                onMouseLeave={e => { e.currentTarget.style.background = 'transparent' }}
-              >
-                {seeding ? 'Loading...' : '\u27F3 Load Demo Data'}
-              </button>
-              {seedSuccess ? (
-                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '11px', color: '#2d5', marginTop: '8px', textAlign: 'center', letterSpacing: '0.05em' }}>18 reports loaded</div>
+              {seedConfirm ? (
+                <>
+                  <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '11px', color: '#ea3', marginBottom: '10px', textAlign: 'center', letterSpacing: '0.05em' }}>
+                    Reports already exist. Clear and re-seed?
+                  </div>
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    <button
+                      onClick={() => seedData(true)}
+                      style={{ flex: 1, padding: '10px', background: 'transparent', border: '1px solid #e44', color: '#e44', fontFamily: "'Space Mono', monospace", fontSize: '11px', letterSpacing: '0.1em', cursor: 'pointer' }}
+                      onMouseEnter={e => { e.currentTarget.style.background = '#1a0a0a' }}
+                      onMouseLeave={e => { e.currentTarget.style.background = 'transparent' }}
+                    >
+                      Yes, Clear &amp; Re-seed
+                    </button>
+                    <button
+                      onClick={() => setSeedConfirm(false)}
+                      style={{ flex: 1, padding: '10px', background: 'transparent', border: '1px solid #333', color: '#888', fontFamily: "'Space Mono', monospace", fontSize: '11px', letterSpacing: '0.1em', cursor: 'pointer' }}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </>
               ) : (
-                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: '#444', marginTop: '8px', textAlign: 'center', letterSpacing: '0.05em' }}>Populates sample performance evals &amp; DORs</div>
+                <>
+                  <button
+                    onClick={() => seedData(false)}
+                    disabled={seeding}
+                    style={{
+                      width: '100%',
+                      padding: '12px',
+                      background: 'transparent',
+                      border: '1px solid #fff',
+                      color: seeding ? '#555' : '#fff',
+                      fontFamily: "'Space Mono', monospace",
+                      fontSize: '14px',
+                      letterSpacing: '0.1em',
+                      cursor: seeding ? 'default' : 'pointer',
+                    }}
+                    onMouseEnter={e => { if (!seeding) { e.currentTarget.style.background = '#111' } }}
+                    onMouseLeave={e => { e.currentTarget.style.background = 'transparent' }}
+                  >
+                    {seeding ? 'Loading...' : '\u27F3 Load Demo Data'}
+                  </button>
+                  {seedSuccess ? (
+                    <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '11px', color: '#2d5', marginTop: '8px', textAlign: 'center', letterSpacing: '0.05em' }}>18 reports loaded</div>
+                  ) : (
+                    <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: '#444', marginTop: '8px', textAlign: 'center', letterSpacing: '0.05em' }}>Populates sample performance evals &amp; DORs</div>
+                  )}
+                </>
               )}
             </div>
 
@@ -604,28 +685,6 @@ export default function CommandCenter() {
                   })()}
                 </button>
               ))}
-            </div>
-
-            {/* + ADD REPORT BUTTON */}
-            <div style={{ padding: '12px 20px', borderBottom: '0.5px solid #1a1a1a' }}>
-              <button
-                onClick={() => setShowAddModal(true)}
-                style={{
-                  width: '100%',
-                  padding: '10px',
-                  background: 'transparent',
-                  border: '1px solid #fff',
-                  color: '#fff',
-                  fontFamily: "'Space Mono', monospace",
-                  fontSize: '13px',
-                  letterSpacing: '0.1em',
-                  cursor: 'pointer',
-                }}
-                onMouseEnter={e => { e.currentTarget.style.background = '#111' }}
-                onMouseLeave={e => { e.currentTarget.style.background = 'transparent' }}
-              >
-                + Add Report
-              </button>
             </div>
 
             <div style={{ flex: 1, overflowY: 'auto' }}>
@@ -884,7 +943,40 @@ export default function CommandCenter() {
             </div>
 
             <div style={{ padding: '14px', borderTop: '0.5px solid #1a1a1a' }}>
-              <div style={{ display: 'flex', gap: '8px' }}>
+              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '8px', color: '#444', letterSpacing: '0.05em', marginBottom: '8px', lineHeight: 1.5 }}>
+                Upload reports directly — PDF, Word, images, or CSV. The AI will extract the data and add it to the database.
+              </div>
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".pdf,.docx,.txt,.csv,.png,.jpg,.jpeg"
+                  style={{ display: 'none' }}
+                  onChange={e => {
+                    const file = e.target.files?.[0]
+                    if (file) handleFileUpload(file)
+                    e.target.value = ''
+                  }}
+                />
+                <button
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={chatLoading}
+                  title="Upload a file"
+                  style={{
+                    padding: '8px 10px',
+                    background: 'transparent',
+                    border: '0.5px solid #333',
+                    color: '#888',
+                    fontSize: '16px',
+                    cursor: chatLoading ? 'default' : 'pointer',
+                    flexShrink: 0,
+                    lineHeight: 1,
+                  }}
+                  onMouseEnter={e => { e.currentTarget.style.borderColor = '#777'; e.currentTarget.style.color = '#fff' }}
+                  onMouseLeave={e => { e.currentTarget.style.borderColor = '#333'; e.currentTarget.style.color = '#888' }}
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                </button>
                 <input
                   value={chatInput}
                   onChange={e => setChatInput(e.target.value)}
@@ -923,142 +1015,6 @@ export default function CommandCenter() {
           </div>
 
         </div>
-
-        {/* ADD REPORT MODAL */}
-        {showAddModal && (
-          <div style={{ position: 'fixed', inset: 0, zIndex: 200, background: 'rgba(0,0,0,0.85)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-            <div style={{ background: '#0a0a0a', border: '1px solid #333', maxWidth: '560px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '32px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '18px', fontWeight: 700, color: '#fff' }}>Add Report</div>
-                <button
-                  onClick={() => { setShowAddModal(false); setAddError('') }}
-                  style={{ background: 'transparent', border: 'none', color: '#555', fontSize: '20px', cursor: 'pointer', padding: '4px 8px', lineHeight: 1 }}
-                  onMouseEnter={e => e.target.style.color = '#fff'}
-                  onMouseLeave={e => e.target.style.color = '#555'}
-                >
-                  \u00D7
-                </button>
-              </div>
-
-              <form onSubmit={handleAddReport} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                {/* Report Type */}
-                <div>
-                  <label style={{ fontFamily: "'Space Mono', monospace", fontSize: '13px', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#aaa', marginBottom: '8px', display: 'block' }}>Report Type</label>
-                  <select
-                    value={addForm.report_type}
-                    onChange={e => setAddForm(f => ({ ...f, report_type: e.target.value, phase: '' }))}
-                    style={{ background: '#0a0a0a', border: '1px solid #333', color: '#fff', fontFamily: "'JetBrains Mono', monospace", fontSize: '15px', padding: '12px 14px', outline: 'none', width: '100%', boxSizing: 'border-box' }}
-                  >
-                    <option value="Performance Evaluation">Performance Evaluation</option>
-                    <option value="FTO Daily Observation Report">FTO Daily Observation Report</option>
-                  </select>
-                </div>
-
-                {/* Subject Name */}
-                <div>
-                  <label style={{ fontFamily: "'Space Mono', monospace", fontSize: '13px', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#aaa', marginBottom: '8px', display: 'block' }}>Subject Name</label>
-                  <input
-                    type="text"
-                    required
-                    value={addForm.subject_name}
-                    onChange={e => setAddForm(f => ({ ...f, subject_name: e.target.value }))}
-                    placeholder="Deputy / Trainee name"
-                    style={{ background: '#0a0a0a', border: '1px solid #333', color: '#fff', fontFamily: "'JetBrains Mono', monospace", fontSize: '15px', padding: '12px 14px', outline: 'none', width: '100%', boxSizing: 'border-box' }}
-                  />
-                </div>
-
-                {/* Submitted By */}
-                <div>
-                  <label style={{ fontFamily: "'Space Mono', monospace", fontSize: '13px', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#aaa', marginBottom: '8px', display: 'block' }}>Submitted By</label>
-                  <input
-                    type="text"
-                    value={addForm.submitted_by}
-                    onChange={e => setAddForm(f => ({ ...f, submitted_by: e.target.value }))}
-                    placeholder="Supervisor / FTO name"
-                    style={{ background: '#0a0a0a', border: '1px solid #333', color: '#fff', fontFamily: "'JetBrains Mono', monospace", fontSize: '15px', padding: '12px 14px', outline: 'none', width: '100%', boxSizing: 'border-box' }}
-                  />
-                </div>
-
-                {/* Date */}
-                <div>
-                  <label style={{ fontFamily: "'Space Mono', monospace", fontSize: '13px', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#aaa', marginBottom: '8px', display: 'block' }}>Date</label>
-                  <input
-                    type="date"
-                    required
-                    value={addForm.report_date}
-                    onChange={e => setAddForm(f => ({ ...f, report_date: e.target.value }))}
-                    style={{ background: '#0a0a0a', border: '1px solid #333', color: '#fff', fontFamily: "'JetBrains Mono', monospace", fontSize: '15px', padding: '12px 14px', outline: 'none', width: '100%', boxSizing: 'border-box' }}
-                  />
-                </div>
-
-                {/* Phase — only for DOR */}
-                {addForm.report_type === 'FTO Daily Observation Report' && (
-                  <div>
-                    <label style={{ fontFamily: "'Space Mono', monospace", fontSize: '13px', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#aaa', marginBottom: '8px', display: 'block' }}>Phase</label>
-                    <select
-                      value={addForm.phase}
-                      onChange={e => setAddForm(f => ({ ...f, phase: e.target.value }))}
-                      style={{ background: '#0a0a0a', border: '1px solid #333', color: '#fff', fontFamily: "'JetBrains Mono', monospace", fontSize: '15px', padding: '12px 14px', outline: 'none', width: '100%', boxSizing: 'border-box' }}
-                    >
-                      <option value="">Select phase...</option>
-                      <option value="Phase 1">Phase 1</option>
-                      <option value="Phase 2">Phase 2</option>
-                      <option value="Phase 3">Phase 3</option>
-                      <option value="Phase 4">Phase 4</option>
-                    </select>
-                  </div>
-                )}
-
-                {/* Notes */}
-                <div>
-                  <label style={{ fontFamily: "'Space Mono', monospace", fontSize: '13px', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#aaa', marginBottom: '8px', display: 'block' }}>Notes</label>
-                  <textarea
-                    value={addForm.notes}
-                    onChange={e => setAddForm(f => ({ ...f, notes: e.target.value }))}
-                    placeholder="Supervisor observations, performance notes, shift details..."
-                    rows={6}
-                    style={{ background: '#0a0a0a', border: '1px solid #333', color: '#fff', fontFamily: "'JetBrains Mono', monospace", fontSize: '15px', lineHeight: 1.7, padding: '12px 14px', outline: 'none', width: '100%', boxSizing: 'border-box', resize: 'vertical' }}
-                  />
-                </div>
-
-                {/* File Upload */}
-                <div>
-                  <label style={{ fontFamily: "'Space Mono', monospace", fontSize: '13px', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#aaa', marginBottom: '8px', display: 'block' }}>Upload File (optional)</label>
-                  <input
-                    type="file"
-                    accept=".txt,.docx,.pdf"
-                    onChange={e => setAddFile(e.target.files?.[0] || null)}
-                    style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '13px', color: '#aaa' }}
-                  />
-                  {addFile && <div style={{ fontSize: '11px', color: '#555', marginTop: '6px' }}>{addFile.name}</div>}
-                </div>
-
-                {addError && (
-                  <div style={{ fontSize: '13px', color: '#e44', padding: '10px 14px', background: '#1a0a0a', border: '0.5px solid #331111' }}>{addError}</div>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={addLoading}
-                  style={{
-                    padding: '14px',
-                    background: addLoading ? '#111' : 'transparent',
-                    border: '1px solid #fff',
-                    color: addLoading ? '#555' : '#fff',
-                    fontFamily: "'Space Mono', monospace",
-                    fontSize: '13px',
-                    letterSpacing: '0.15em',
-                    cursor: addLoading ? 'default' : 'pointer',
-                  }}
-                  onMouseEnter={e => { if (!addLoading) e.currentTarget.style.background = '#111' }}
-                  onMouseLeave={e => { if (!addLoading) e.currentTarget.style.background = 'transparent' }}
-                >
-                  {addLoading ? 'Processing...' : 'Process & Add to Database \u2192'}
-                </button>
-              </form>
-            </div>
-          </div>
-        )}
 
         {/* RESPONSIVE STYLES */}
         <style jsx>{`
