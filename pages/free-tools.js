@@ -145,6 +145,19 @@ export default function FreeTools() {
               <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.15em', color: '#888', textTransform: 'uppercase', marginTop: '12px', paddingTop: '14px', borderTop: '0.5px solid #1a1a1a' }}>Request Demo →</div>
             </div>
 
+            {/* ACTIVE CARD — Command Center */}
+            <div
+              onClick={() => router.push('/free-tools/command-center')}
+              style={{ background: '#000', padding: '30px', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: '10px', minHeight: '200px' }}
+              onMouseEnter={e => e.currentTarget.style.background = '#0f0f0f'}
+              onMouseLeave={e => e.currentTarget.style.background = '#000'}
+            >
+              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.2em', color: '#888', textTransform: 'uppercase' }}>// Law Enforcement · Command</div>
+              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '14px', fontWeight: 700, color: '#fff', letterSpacing: '0.04em' }}>Command Center</div>
+              <div className="mob-body" style={{ fontSize: '11px', color: '#bbb', lineHeight: 1.7, flex: 1 }}>AI-powered supervisor dashboard. Query your entire personnel report database through natural language. Surface red flags, track FTO trainee progress, and get daily briefings automatically.</div>
+              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.15em', color: '#888', textTransform: 'uppercase', marginTop: '12px', paddingTop: '14px', borderTop: '0.5px solid #1a1a1a' }}>Launch Dashboard →</div>
+            </div>
+
           </div>
 
           {/* SOLUTIONS CTA */}
