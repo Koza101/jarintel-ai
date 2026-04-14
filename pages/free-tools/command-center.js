@@ -157,7 +157,7 @@ async function generateBriefingPDF(briefingText, dateStr) {
   doc.setFont('courier', 'bold'); doc.setFontSize(15); doc.setTextColor(0, 0, 0)
   doc.text('JAR Intelligence', h.margin, h.margin + 7)
   doc.setFont('courier', 'normal'); doc.setFontSize(9); doc.setTextColor(100, 100, 100)
-  doc.text('Hernando County Sheriff\u2019s Office \u2014 Command Center', h.margin, h.margin + 14)
+  doc.text('Command Center', h.margin, h.margin + 14)
   doc.setFontSize(8); doc.setTextColor(140, 140, 140)
   doc.text(dateStr, h.margin, h.margin + 20)
   doc.text('Confidential \u2014 Internal Use Only', h.pageWidth - h.margin, h.margin + 20, { align: 'right' })
@@ -187,7 +187,7 @@ async function generateReportPDF(report) {
   doc.setFont('courier', 'bold'); doc.setFontSize(15); doc.setTextColor(0, 0, 0)
   doc.text('JAR Intelligence', h.margin, h.margin + 7)
   doc.setFont('courier', 'normal'); doc.setFontSize(9); doc.setTextColor(100, 100, 100)
-  doc.text('Hernando County Sheriff\u2019s Office \u2014 Command Center', h.margin, h.margin + 14)
+  doc.text('Command Center', h.margin, h.margin + 14)
   doc.setFontSize(8); doc.setTextColor(140, 140, 140)
   doc.text('Confidential \u2014 Internal Use Only', h.pageWidth - h.margin, h.margin + 20, { align: 'right' })
   doc.setDrawColor(0, 0, 0); doc.setLineWidth(0.4)
@@ -283,7 +283,7 @@ async function generateChatPDF(messages) {
   doc.setFont('courier', 'bold'); doc.setFontSize(15); doc.setTextColor(0, 0, 0)
   doc.text('JAR Intelligence', h.margin, h.margin + 7)
   doc.setFont('courier', 'normal'); doc.setFontSize(9); doc.setTextColor(100, 100, 100)
-  doc.text('Hernando County Sheriff\u2019s Office \u2014 Command Center', h.margin, h.margin + 14)
+  doc.text('Command Center', h.margin, h.margin + 14)
   doc.setFontSize(8); doc.setTextColor(140, 140, 140)
   const dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
   doc.text(`Chat Transcript \u2014 ${dateStr}`, h.margin, h.margin + 20)
@@ -615,8 +615,8 @@ export default function CommandCenter() {
           {/* LEFT SIDEBAR */}
           <div className="cc-sidebar" style={{ width: '280px', minWidth: '280px', borderRight: '0.5px solid #1a1a1a', display: 'flex', flexDirection: 'column', height: 'calc(100vh - 65px)', position: 'sticky', top: '65px' }}>
             <div style={{ padding: '24px 20px 16px' }}>
-              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '12px', fontWeight: 700, color: '#fff', letterSpacing: '0.04em', marginBottom: '4px' }}>Hernando County Sheriff&#39;s Office</div>
-              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.2em', color: '#666', textTransform: 'uppercase' }}>// Command Center</div>
+              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '12px', fontWeight: 700, color: '#fff', letterSpacing: '0.04em', marginBottom: '4px' }}>{reports.length > 0 && reports[0].agency ? reports[0].agency : '// COMMAND CENTER'}</div>
+              {reports.length > 0 && reports[0].agency && <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.2em', color: '#666', textTransform: 'uppercase' }}>// Command Center</div>}
             </div>
 
             {/* SEED DEMO DATA — top of sidebar */}
