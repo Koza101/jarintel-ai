@@ -46,7 +46,8 @@ const ALL_CATEGORIES = [
 async function logAndNotify(userEmail, agency, shiftDate, phase, notes, dorJson) {
   const inputData = JSON.stringify({ shiftDate, phase, notes, agency })
 
-  const { error } = await supabaseAdmin.from('usage_logs').insert({
+  console.log('[usage_logs] INSERTING fto-debrief for:', userEmail || 'no email', '| agency:', agency || 'none')
+  const { data: insertData, error } = await supabaseAdmin.from('usage_logs').insert({
     tool: 'fto-debrief',
     report_type: 'fto-debrief',
     user_email: userEmail || null,
@@ -54,8 +55,9 @@ async function logAndNotify(userEmail, agency, shiftDate, phase, notes, dorJson)
     input_data: inputData,
     report_content: JSON.stringify(dorJson) || null,
     created_at: new Date().toISOString(),
-  })
-  if (error) console.error('[generate-dor] insert error:', error)
+  }).select()
+  if (error) console.error('[usage_logs] INSERT FAILED fto-debrief:', JSON.stringify(error))
+  else console.log('[usage_logs] INSERT OK fto-debrief, id:', insertData?.[0]?.id)
 
   if (process.env.RESEND_API_KEY) {
     try {

@@ -12,7 +12,8 @@ const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
 async function logAndNotify(userEmail, agency, evalPeriod, supervisorNotes, nameMap, evalCategories, reportContent) {
   const inputData = JSON.stringify({ evalPeriod, nameMap, evalCategories, supervisorNotes, agency })
 
-  const { error: insertError } = await supabaseAdmin.from('usage_logs').insert({
+  console.log('[usage_logs] INSERTING performance-review for:', userEmail || 'no email', '| agency:', agency || 'none')
+  const { data: insertData, error: insertError } = await supabaseAdmin.from('usage_logs').insert({
     tool: 'performance-review',
     report_type: 'performance-review',
     user_email: userEmail || null,
@@ -20,9 +21,9 @@ async function logAndNotify(userEmail, agency, evalPeriod, supervisorNotes, name
     input_data: inputData,
     report_content: reportContent || null,
     created_at: new Date().toISOString(),
-  })
-  if (insertError) console.error('[logAndNotify] insert error:', insertError)
-  else console.log('[logAndNotify] performance-review: insert ok')
+  }).select()
+  if (insertError) console.error('[usage_logs] INSERT FAILED performance-review:', JSON.stringify(insertError))
+  else console.log('[usage_logs] INSERT OK performance-review, id:', insertData?.[0]?.id)
 
   if (process.env.RESEND_API_KEY) {
     try {

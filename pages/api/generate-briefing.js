@@ -17,7 +17,8 @@ async function logAndNotify(userEmail, agency, jurisdictionName, startDate, endD
   const reportContent = JSON.stringify(briefing)
   const inputData = JSON.stringify({ jurisdictionName, startDate, endDate, incidentCount, agency })
 
-  const { error: insertError } = await supabaseAdmin.from('usage_logs').insert({
+  console.log('[usage_logs] INSERTING crime-briefing for:', userEmail || 'no email', '| agency:', agency || 'none', '| jurisdiction:', jurisdictionName || 'none')
+  const { data: insertData, error: insertError } = await supabaseAdmin.from('usage_logs').insert({
     tool: 'crime-briefing',
     report_type: 'crime-briefing',
     user_email: userEmail || null,
@@ -26,9 +27,9 @@ async function logAndNotify(userEmail, agency, jurisdictionName, startDate, endD
     report_content: reportContent || null,
     jurisdiction: jurisdictionName || null,
     created_at: new Date().toISOString(),
-  })
-  if (insertError) console.error('[logAndNotify] insert error:', insertError)
-  else console.log('[logAndNotify] crime-briefing: insert ok')
+  }).select()
+  if (insertError) console.error('[usage_logs] INSERT FAILED crime-briefing:', JSON.stringify(insertError))
+  else console.log('[usage_logs] INSERT OK crime-briefing, id:', insertData?.[0]?.id)
 
   if (process.env.RESEND_API_KEY) {
     try {
