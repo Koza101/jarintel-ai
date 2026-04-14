@@ -324,9 +324,6 @@ export default function CommandCenter() {
   const [messages, setMessages] = useState([])
   const [chatInput, setChatInput] = useState('')
   const [chatLoading, setChatLoading] = useState(false)
-  const [seeding, setSeeding] = useState(false)
-  const [seedSuccess, setSeedSuccess] = useState(false)
-  const [seedConfirm, setSeedConfirm] = useState(false)
   const chatEndRef = useRef(null)
   const fileInputRef = useRef(null)
 
@@ -372,8 +369,24 @@ export default function CommandCenter() {
   }
 
   useEffect(() => {
-    fetchReports().then(rpts => {
-      if (rpts.length > 0) generateBriefing()
+    fetchReports().then(async (rpts) => {
+      if (rpts.length > 0) {
+        generateBriefing()
+      } else {
+        try {
+          const res = await fetch('/api/command-center/seed', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ force: false }),
+          })
+          if (res.ok) {
+            const seeded = await fetchReports()
+            if (seeded.length > 0) generateBriefing()
+          }
+        } catch (err) {
+          console.error('Auto-seed failed:', err)
+        }
+      }
     })
   }, [])
 
@@ -404,59 +417,6 @@ export default function CommandCenter() {
       setMessages(prev => [...prev, { role: 'assistant', text: 'Error: Network failure.' }])
     }
     setChatLoading(false)
-  }
-
-  async function seedData(force = false) {
-    if (!force) {
-      // First call — check if data exists
-      setSeeding(true)
-      setSeedSuccess(false)
-      setSeedConfirm(false)
-      try {
-        const res = await fetch('/api/command-center/seed', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ force: false }),
-        })
-        if (res.ok) {
-          const data = await res.json()
-          if (data.exists) {
-            setSeedConfirm(true)
-            setSeeding(false)
-            return
-          }
-          // No existing data — seed succeeded
-          const rpts = await fetchReports()
-          if (rpts.length > 0) generateBriefing()
-          setSeedSuccess(true)
-          setTimeout(() => setSeedSuccess(false), 4000)
-        }
-      } catch (err) {
-        console.error('Seed failed:', err)
-      }
-      setSeeding(false)
-      return
-    }
-
-    // Force seed — clear and re-seed
-    setSeeding(true)
-    setSeedConfirm(false)
-    try {
-      const res = await fetch('/api/command-center/seed', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ force: true }),
-      })
-      if (res.ok) {
-        const rpts = await fetchReports()
-        if (rpts.length > 0) generateBriefing()
-        setSeedSuccess(true)
-        setTimeout(() => setSeedSuccess(false), 4000)
-      }
-    } catch (err) {
-      console.error('Seed failed:', err)
-    }
-    setSeeding(false)
   }
 
   async function handleFileUpload(file) {
@@ -617,60 +577,6 @@ export default function CommandCenter() {
             <div style={{ padding: '24px 20px 16px' }}>
               <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '12px', fontWeight: 700, color: '#fff', letterSpacing: '0.04em', marginBottom: '4px' }}>{reports.length > 0 && reports[0].agency ? reports[0].agency : '// COMMAND CENTER'}</div>
               {reports.length > 0 && reports[0].agency && <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.2em', color: '#666', textTransform: 'uppercase' }}>// Command Center</div>}
-            </div>
-
-            {/* SEED DEMO DATA — top of sidebar */}
-            <div style={{ padding: '0 20px 16px' }}>
-              {seedConfirm ? (
-                <>
-                  <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '11px', color: '#ea3', marginBottom: '10px', textAlign: 'center', letterSpacing: '0.05em' }}>
-                    Reports already exist. Clear and re-seed?
-                  </div>
-                  <div style={{ display: 'flex', gap: '8px' }}>
-                    <button
-                      onClick={() => seedData(true)}
-                      style={{ flex: 1, padding: '10px', background: 'transparent', border: '1px solid #e44', color: '#e44', fontFamily: "'Space Mono', monospace", fontSize: '11px', letterSpacing: '0.1em', cursor: 'pointer' }}
-                      onMouseEnter={e => { e.currentTarget.style.background = '#1a0a0a' }}
-                      onMouseLeave={e => { e.currentTarget.style.background = 'transparent' }}
-                    >
-                      Yes, Clear &amp; Re-seed
-                    </button>
-                    <button
-                      onClick={() => setSeedConfirm(false)}
-                      style={{ flex: 1, padding: '10px', background: 'transparent', border: '1px solid #333', color: '#888', fontFamily: "'Space Mono', monospace", fontSize: '11px', letterSpacing: '0.1em', cursor: 'pointer' }}
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <button
-                    onClick={() => seedData(false)}
-                    disabled={seeding}
-                    style={{
-                      width: '100%',
-                      padding: '12px',
-                      background: 'transparent',
-                      border: '1px solid #fff',
-                      color: seeding ? '#555' : '#fff',
-                      fontFamily: "'Space Mono', monospace",
-                      fontSize: '14px',
-                      letterSpacing: '0.1em',
-                      cursor: seeding ? 'default' : 'pointer',
-                    }}
-                    onMouseEnter={e => { if (!seeding) { e.currentTarget.style.background = '#111' } }}
-                    onMouseLeave={e => { e.currentTarget.style.background = 'transparent' }}
-                  >
-                    {seeding ? 'Loading...' : '\u27F3 Load Demo Data'}
-                  </button>
-                  {seedSuccess ? (
-                    <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '11px', color: '#2d5', marginTop: '8px', textAlign: 'center', letterSpacing: '0.05em' }}>18 reports loaded</div>
-                  ) : (
-                    <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: '#444', marginTop: '8px', textAlign: 'center', letterSpacing: '0.05em' }}>Populates sample performance evals &amp; DORs</div>
-                  )}
-                </>
-              )}
             </div>
 
             <div style={{ display: 'flex', borderTop: '0.5px solid #1a1a1a', borderBottom: '0.5px solid #1a1a1a' }}>
