@@ -1,7 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { supabaseAdmin } from '../../../lib/supabase-admin'
 
-export const config = { api: { bodyParser: { sizeLimit: '25mb' } } }
+export const config = { api: { bodyParser: { sizeLimit: '10mb' } } }
 
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
 
@@ -10,6 +10,11 @@ export default async function handler(req, res) {
 
   const { message, fileContent, fileName, fileType, fileMimeType } = req.body
   if (!message) return res.status(400).json({ error: 'Message is required.' })
+
+  // Reject oversized file uploads before hitting Vercel's payload limit
+  if (fileContent && fileContent.length > 4 * 1024 * 1024) {
+    return res.status(413).json({ error: 'File too large. Please upload files under 3MB.' })
+  }
 
   try {
     const { data: reports, error } = await supabaseAdmin

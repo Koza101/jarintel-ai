@@ -321,6 +321,7 @@ export default function CommandCenter() {
   const [messages, setMessages] = useState([])
   const [chatInput, setChatInput] = useState('')
   const [chatLoading, setChatLoading] = useState(false)
+  const [pendingFile, setPendingFile] = useState(null)
   const chatEndRef = useRef(null)
   const fileInputRef = useRef(null)
 
@@ -430,8 +431,22 @@ export default function CommandCenter() {
     sendChat(msg)
   }
 
+  function formatFileSize(bytes) {
+    if (bytes < 1024) return `${bytes} B`
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+  }
+
   async function handleFileUpload(file) {
     if (!file) return
+    const MAX_FILE_SIZE = 3 * 1024 * 1024 // 3MB
+
+    if (file.size > MAX_FILE_SIZE) {
+      setMessages(prev => [...prev, { role: 'assistant', text: `File too large (${formatFileSize(file.size)}). Please upload files under 3MB or paste the text content directly into the chat.` }])
+      setPendingFile(null)
+      return
+    }
+
     const ext = file.name.split('.').pop().toLowerCase()
     const isImage = file.type.startsWith('image/')
     const isPdf = ext === 'pdf'
@@ -449,6 +464,12 @@ export default function CommandCenter() {
           reader.onerror = () => reject(new Error('FileReader failed'))
           reader.readAsDataURL(file)
         })
+        // Double-check base64 size (base64 is ~33% larger than binary)
+        if (content.length > 4 * 1024 * 1024) {
+          setMessages(prev => [...prev, { role: 'assistant', text: 'File too large after encoding. Please upload files under 3MB or paste the text content directly into the chat.' }])
+          setPendingFile(null)
+          return
+        }
         fileType = isPdf ? 'pdf' : 'image'
       } else {
         content = await file.text()
@@ -457,10 +478,12 @@ export default function CommandCenter() {
     } catch (err) {
       console.error('[handleFileUpload] read error:', err)
       setMessages(prev => [...prev, { role: 'assistant', text: 'Error: Could not read the uploaded file.' }])
+      setPendingFile(null)
       return
     }
 
-    const userMsg = `I have uploaded a document for processing: ${file.name}`
+    setPendingFile(null)
+    const userMsg = `I have uploaded a document for processing: ${file.name} (${formatFileSize(file.size)})`
     setMessages(prev => [...prev, { role: 'user', text: userMsg }])
     setChatLoading(true)
 
@@ -799,9 +822,16 @@ export default function CommandCenter() {
 
             {/* Upload hint + input */}
             <div style={{ padding: '14px 28px', borderTop: '0.5px solid #1a1a1a' }}>
-              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '8px', color: '#444', letterSpacing: '0.05em', marginBottom: '8px', lineHeight: 1.5 }}>
-                Upload reports directly \u2014 PDF, Word, images, or CSV
-              </div>
+              {pendingFile ? (
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: '#aa7700', letterSpacing: '0.05em', marginBottom: '8px', lineHeight: 1.5, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span>\u{1F4CE} {pendingFile.name} ({formatFileSize(pendingFile.size)})</span>
+                  <span style={{ color: '#444' }}>Processing...</span>
+                </div>
+              ) : (
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '8px', color: '#444', letterSpacing: '0.05em', marginBottom: '8px', lineHeight: 1.5 }}>
+                  Upload reports directly \u2014 PDF, Word, images, or CSV (max 3MB)
+                </div>
+              )}
               <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                 <input
                   ref={fileInputRef}
@@ -810,7 +840,10 @@ export default function CommandCenter() {
                   style={{ display: 'none' }}
                   onChange={e => {
                     const file = e.target.files?.[0]
-                    if (file) handleFileUpload(file)
+                    if (file) {
+                      setPendingFile({ name: file.name, size: file.size })
+                      handleFileUpload(file)
+                    }
                     e.target.value = ''
                   }}
                 />
