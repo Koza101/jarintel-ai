@@ -318,9 +318,6 @@ export default function CommandCenter() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [reports, setReports] = useState([])
   const [filter, setFilter] = useState('all')
-  const [selectedReport, setSelectedReport] = useState(null)
-  const [briefing, setBriefing] = useState('')
-  const [briefingLoading, setBriefingLoading] = useState(false)
   const [messages, setMessages] = useState([])
   const [chatInput, setChatInput] = useState('')
   const [chatLoading, setChatLoading] = useState(false)
@@ -348,8 +345,41 @@ export default function CommandCenter() {
     return []
   }
 
+  function buildWelcomeMessage(rpts) {
+    if (!rpts || rpts.length === 0) return 'No reports loaded yet. Upload a document using the paperclip button below, or wait for demo data to populate.'
+    const personnel = new Set(rpts.map(r => r.subject_name)).size
+    const flagged = rpts.filter(r => r.flags && r.flags.length > 0).length
+    return `${rpts.length} reports loaded across ${personnel} personnel. ${flagged} active flag${flagged !== 1 ? 's' : ''}. Click Generate Daily Briefing for a full summary, or ask me anything about your personnel below.`
+  }
+
+  useEffect(() => {
+    fetchReports().then(async (rpts) => {
+      if (rpts.length === 0) {
+        try {
+          const res = await fetch('/api/command-center/seed', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ force: false }),
+          })
+          if (res.ok) {
+            rpts = await fetchReports()
+          }
+        } catch (err) {
+          console.error('Auto-seed failed:', err)
+        }
+      }
+      setMessages([{ role: 'assistant', text: buildWelcomeMessage(rpts) }])
+    })
+  }, [])
+
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [messages])
+
   async function generateBriefing() {
-    setBriefingLoading(true)
+    const userMsg = 'Generate Daily Briefing'
+    setMessages(prev => [...prev, { role: 'user', text: userMsg }])
+    setChatLoading(true)
     try {
       const res = await fetch('/api/command-center/chat', {
         method: 'POST',
@@ -360,39 +390,15 @@ export default function CommandCenter() {
       })
       if (res.ok) {
         const data = await res.json()
-        setBriefing(data.response || '')
-      }
-    } catch (err) {
-      console.error('Failed to generate briefing:', err)
-    }
-    setBriefingLoading(false)
-  }
-
-  useEffect(() => {
-    fetchReports().then(async (rpts) => {
-      if (rpts.length > 0) {
-        generateBriefing()
+        setMessages(prev => [...prev, { role: 'assistant', text: data.response }])
       } else {
-        try {
-          const res = await fetch('/api/command-center/seed', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ force: false }),
-          })
-          if (res.ok) {
-            const seeded = await fetchReports()
-            if (seeded.length > 0) generateBriefing()
-          }
-        } catch (err) {
-          console.error('Auto-seed failed:', err)
-        }
+        setMessages(prev => [...prev, { role: 'assistant', text: 'Error: Failed to generate briefing.' }])
       }
-    })
-  }, [])
-
-  useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages])
+    } catch {
+      setMessages(prev => [...prev, { role: 'assistant', text: 'Error: Network failure.' }])
+    }
+    setChatLoading(false)
+  }
 
   async function sendChat(msg) {
     const text = msg || chatInput.trim()
@@ -419,6 +425,11 @@ export default function CommandCenter() {
     setChatLoading(false)
   }
 
+  function handleReportClick(r) {
+    const msg = `Show me the full details for ${r.subject_name}'s ${r.report_type} from ${r.report_date}.`
+    sendChat(msg)
+  }
+
   async function handleFileUpload(file) {
     if (!file) return
     const ext = file.name.split('.').pop().toLowerCase()
@@ -428,11 +439,9 @@ export default function CommandCenter() {
 
     try {
       if (isImage || isPdf) {
-        // Read as base64 using FileReader.readAsDataURL for reliable encoding
         content = await new Promise((resolve, reject) => {
           const reader = new FileReader()
           reader.onload = () => {
-            // Strip the data:...;base64, prefix to get raw base64
             const result = reader.result
             const base64 = result.split(',')[1]
             resolve(base64)
@@ -441,11 +450,9 @@ export default function CommandCenter() {
           reader.readAsDataURL(file)
         })
         fileType = isPdf ? 'pdf' : 'image'
-        console.log(`[handleFileUpload] ${fileType} base64 length: ${content.length}`)
       } else {
         content = await file.text()
         fileType = 'text'
-        console.log(`[handleFileUpload] text content length: ${content.length}`)
       }
     } catch (err) {
       console.error('[handleFileUpload] read error:', err)
@@ -485,7 +492,6 @@ export default function CommandCenter() {
     setChatLoading(false)
   }
 
-  // Check assistant responses for SAVE_REPORT command and auto-save
   async function processAssistantResponse(text) {
     const match = text.match(/SAVE_REPORT:(\{.*\})/)
     if (!match) return
@@ -498,10 +504,7 @@ export default function CommandCenter() {
         body: JSON.stringify(reportData),
       })
       if (res.ok) {
-        const data = await res.json()
         await fetchReports()
-        generateBriefing()
-        if (data.report) setSelectedReport(data.report)
       }
     } catch (err) {
       console.error('Auto-save failed:', err)
@@ -516,6 +519,9 @@ export default function CommandCenter() {
   })
 
   const today = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
+  const evalCount = reports.filter(r => r.report_type === 'Performance Evaluation').length
+  const dorCount = reports.filter(r => r.report_type === 'FTO Daily Observation Report').length
+  const flaggedCount = reports.filter(r => r.flags && r.flags.length > 0).length
 
   return (
     <>
@@ -588,7 +594,7 @@ export default function CommandCenter() {
           )}
         </nav>
 
-        {/* THREE-COLUMN LAYOUT */}
+        {/* TWO-COLUMN LAYOUT */}
         <div className="cc-layout" style={{ display: 'flex', paddingTop: '65px', minHeight: '100vh' }}>
 
           {/* LEFT SIDEBAR */}
@@ -607,7 +613,7 @@ export default function CommandCenter() {
               ].map(tab => (
                 <button
                   key={tab.key}
-                  onClick={() => { setFilter(tab.key); setSelectedReport(null) }}
+                  onClick={() => setFilter(tab.key)}
                   style={{
                     flex: 1,
                     padding: '10px 0',
@@ -633,24 +639,23 @@ export default function CommandCenter() {
             <div style={{ flex: 1, overflowY: 'auto' }}>
               {filtered.length === 0 && (
                 <div style={{ padding: '20px', color: '#444', fontSize: '11px', textAlign: 'center' }}>
-                  {reports.length === 0 ? 'No reports. Load demo data above.' : 'No reports match this filter.'}
+                  {reports.length === 0 ? 'Loading reports...' : 'No reports match this filter.'}
                 </div>
               )}
               {filtered.map(r => {
                 const level = flagLevel(r.flags)
-                const isSelected = selectedReport?.id === r.id
                 return (
                   <div
                     key={r.id}
-                    onClick={() => setSelectedReport(r)}
+                    onClick={() => handleReportClick(r)}
                     style={{
                       padding: '14px 20px',
                       borderBottom: '0.5px solid #111',
                       cursor: 'pointer',
-                      background: isSelected ? '#111' : 'transparent',
+                      background: 'transparent',
                     }}
-                    onMouseEnter={e => { if (!isSelected) e.currentTarget.style.background = '#0a0a0a' }}
-                    onMouseLeave={e => { if (!isSelected) e.currentTarget.style.background = 'transparent' }}
+                    onMouseEnter={e => { e.currentTarget.style.background = '#0a0a0a' }}
+                    onMouseLeave={e => { e.currentTarget.style.background = 'transparent' }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
                       <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: DOT_COLORS[level], flexShrink: 0 }} />
@@ -669,208 +674,82 @@ export default function CommandCenter() {
             </div>
           </div>
 
-          {/* CENTER PANEL */}
-          <div className="cc-center" style={{ flex: 1, overflowY: 'auto', height: 'calc(100vh - 65px)', padding: '28px 32px' }}>
-            {selectedReport ? (
-              <>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+          {/* MAIN AREA — CHAT */}
+          <div className="cc-main" style={{ flex: 1, display: 'flex', flexDirection: 'column', height: 'calc(100vh - 65px)' }}>
+
+            {/* Header bar */}
+            <div style={{ padding: '20px 28px', borderBottom: '0.5px solid #1a1a1a', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.2em', color: '#666', textTransform: 'uppercase' }}>// AI Assistant \u2014 {today}</div>
+              </div>
+              <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                {messages.length > 1 && (
                   <button
-                    onClick={() => setSelectedReport(null)}
-                    style={{ background: 'transparent', border: 'none', color: '#aaa', fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.15em', textTransform: 'uppercase', cursor: 'pointer', padding: 0 }}
-                    onMouseEnter={e => e.target.style.color = '#fff'}
-                    onMouseLeave={e => e.target.style.color = '#aaa'}
-                  >
-                    \u2190 Back to Briefing
-                  </button>
-                  <button
-                    onClick={() => generateReportPDF(selectedReport)}
-                    style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.15em', textTransform: 'uppercase', color: '#aaa', background: 'transparent', border: '0.5px solid #333', padding: '7px 14px', cursor: 'pointer' }}
+                    onClick={() => generateChatPDF(messages)}
+                    style={{ fontFamily: "'Space Mono', monospace", fontSize: '8px', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#aaa', background: 'transparent', border: '0.5px solid #333', padding: '7px 14px', cursor: 'pointer' }}
                     onMouseEnter={e => { e.target.style.color = '#fff'; e.target.style.borderColor = '#777' }}
                     onMouseLeave={e => { e.target.style.color = '#aaa'; e.target.style.borderColor = '#333' }}
                   >
-                    Download Report PDF
+                    Download Chat PDF
                   </button>
-                </div>
-
-                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.2em', color: '#666', textTransform: 'uppercase', marginBottom: '8px' }}>
-                  // {selectedReport.report_type}
-                </div>
-                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '22px', fontWeight: 700, color: '#fff', marginBottom: '4px' }}>
-                  {selectedReport.subject_name}
-                </div>
-                <div style={{ fontSize: '13px', color: '#555', marginBottom: '24px' }}>
-                  {selectedReport.report_date}
-                  {selectedReport.phase && ` \u00B7 ${selectedReport.phase}`}
-                  {selectedReport.submitted_by && ` \u00B7 by ${selectedReport.submitted_by}`}
-                </div>
-
-                {selectedReport.flags && selectedReport.flags.length > 0 && (
-                  <div style={{ marginBottom: '24px', padding: '14px 18px', background: '#1a0a0a', border: '0.5px solid #331111' }}>
-                    <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.15em', color: '#e44', textTransform: 'uppercase', marginBottom: '8px' }}>Flags</div>
-                    {selectedReport.flags.map((f, i) => (
-                      <div key={i} style={{ fontSize: '13px', color: '#c88', marginBottom: '4px' }}>\u2022 {cleanText(f)}</div>
-                    ))}
-                  </div>
                 )}
-
-                {selectedReport.summary && (
-                  <div style={{ marginBottom: '24px' }}>
-                    <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.15em', color: '#888', textTransform: 'uppercase', marginBottom: '8px' }}>Summary</div>
-                    <div style={{ fontSize: '15px', lineHeight: 1.8, color: '#ccc' }}>{cleanText(selectedReport.summary)}</div>
-                  </div>
-                )}
-
-                {selectedReport.content?.scores && (
-                  <div style={{ marginBottom: '24px' }}>
-                    <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.15em', color: '#888', textTransform: 'uppercase', marginBottom: '12px' }}>Category Scores</div>
-                    <div style={{ display: 'grid', gap: '1px', background: '#111' }}>
-                      {Object.entries(selectedReport.content.scores).map(([cat, score]) => (
-                        <div key={cat} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', background: '#000' }}>
-                          <span style={{ fontSize: '14px', color: '#fff', fontWeight: 600 }}>{cat}</span>
-                          <span style={{
-                            fontFamily: "'Space Mono', monospace",
-                            fontSize: '14px',
-                            fontWeight: 700,
-                            color: score <= 2 ? '#e44' : score >= 4 ? '#2d5' : '#888',
-                          }}>
-                            {score}/5
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {selectedReport.content?.narrative && (
-                  <div style={{ marginBottom: '24px' }}>
-                    <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.15em', color: '#888', textTransform: 'uppercase', marginBottom: '8px' }}>Narrative</div>
-                    <div style={{ fontSize: '15px', lineHeight: 1.8, color: '#ddd', padding: '16px 20px', background: '#080808', border: '0.5px solid #1a1a1a' }}>
-                      {cleanText(selectedReport.content.narrative)}
-                    </div>
-                  </div>
-                )}
-              </>
-            ) : (
-              <>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px' }}>
-                  <div>
-                    <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.2em', color: '#666', textTransform: 'uppercase', marginBottom: '8px' }}>
-                      // Daily Command Briefing \u2014 {today}
-                    </div>
-                    <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '22px', fontWeight: 700, color: '#fff' }}>
-                      Command Briefing
-                    </div>
-                  </div>
-                  {briefing && !briefingLoading && (
-                    <button
-                      onClick={() => generateBriefingPDF(briefing, today)}
-                      style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.15em', textTransform: 'uppercase', color: '#aaa', background: 'transparent', border: '0.5px solid #333', padding: '7px 14px', cursor: 'pointer', flexShrink: 0, marginTop: '12px' }}
-                      onMouseEnter={e => { e.target.style.color = '#fff'; e.target.style.borderColor = '#777' }}
-                      onMouseLeave={e => { e.target.style.color = '#aaa'; e.target.style.borderColor = '#333' }}
-                    >
-                      Download Briefing PDF
-                    </button>
-                  )}
-                </div>
-
-                {reports.length === 0 ? (
-                  <div style={{ padding: '40px', border: '0.5px solid #1a1a1a', textAlign: 'center' }}>
-                    <div style={{ fontSize: '15px', color: '#555', marginBottom: '12px' }}>No reports in the database.</div>
-                    <div style={{ fontSize: '13px', color: '#444' }}>Click &quot;\u27F3 Load Demo Data&quot; in the sidebar to populate sample data.</div>
-                  </div>
-                ) : briefingLoading ? (
-                  <div style={{ padding: '40px', textAlign: 'center' }}>
-                    <div style={{ fontSize: '13px', color: '#555', letterSpacing: '0.1em' }}>Generating briefing...</div>
-                  </div>
-                ) : (
-                  <div style={{ fontSize: '15px', lineHeight: 1.8, color: '#ddd', whiteSpace: 'pre-wrap' }}>
-                    {cleanText(briefing)}
-                  </div>
-                )}
-
-                {reports.length > 0 && (
-                  <div style={{ marginTop: '32px', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '1px', background: '#111' }}>
-                    <div style={{ padding: '18px', background: '#000' }}>
-                      <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '22px', fontWeight: 700, color: '#fff' }}>{reports.length}</div>
-                      <div style={{ fontSize: '9px', color: '#555', letterSpacing: '0.12em', textTransform: 'uppercase', marginTop: '4px' }}>Total Reports</div>
-                    </div>
-                    <div style={{ padding: '18px', background: '#000' }}>
-                      <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '22px', fontWeight: 700, color: '#fff' }}>{reports.filter(r => r.report_type === 'Performance Evaluation').length}</div>
-                      <div style={{ fontSize: '9px', color: '#555', letterSpacing: '0.12em', textTransform: 'uppercase', marginTop: '4px' }}>Evaluations</div>
-                    </div>
-                    <div style={{ padding: '18px', background: '#000' }}>
-                      <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '22px', fontWeight: 700, color: '#fff' }}>{reports.filter(r => r.report_type === 'FTO Daily Observation Report').length}</div>
-                      <div style={{ fontSize: '9px', color: '#555', letterSpacing: '0.12em', textTransform: 'uppercase', marginTop: '4px' }}>FTO DORs</div>
-                    </div>
-                    <div style={{ padding: '18px', background: '#000' }}>
-                      <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '22px', fontWeight: 700, color: '#e44' }}>{reports.filter(r => r.flags && r.flags.length > 0).length}</div>
-                      <div style={{ fontSize: '9px', color: '#555', letterSpacing: '0.12em', textTransform: 'uppercase', marginTop: '4px' }}>Flagged</div>
-                    </div>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-
-          {/* RIGHT PANEL — AI CHAT */}
-          <div className="cc-chat" style={{ width: '340px', minWidth: '340px', borderLeft: '0.5px solid #1a1a1a', display: 'flex', flexDirection: 'column', height: 'calc(100vh - 65px)', position: 'sticky', top: '65px' }}>
-            <div style={{ padding: '20px', borderBottom: '0.5px solid #1a1a1a', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.2em', color: '#666', textTransform: 'uppercase' }}>// AI Assistant</div>
-              {messages.length > 0 && (
                 <button
-                  onClick={() => generateChatPDF(messages)}
-                  style={{ fontFamily: "'Space Mono', monospace", fontSize: '8px', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#aaa', background: 'transparent', border: '0.5px solid #333', padding: '5px 10px', cursor: 'pointer' }}
-                  onMouseEnter={e => { e.target.style.color = '#fff'; e.target.style.borderColor = '#777' }}
-                  onMouseLeave={e => { e.target.style.color = '#aaa'; e.target.style.borderColor = '#333' }}
+                  onClick={() => generateBriefing()}
+                  disabled={chatLoading || reports.length === 0}
+                  style={{
+                    fontFamily: "'Space Mono', monospace",
+                    fontSize: '9px',
+                    letterSpacing: '0.1em',
+                    textTransform: 'uppercase',
+                    color: reports.length === 0 ? '#444' : '#fff',
+                    background: reports.length === 0 ? 'transparent' : '#111',
+                    border: '0.5px solid #333',
+                    padding: '7px 16px',
+                    cursor: reports.length === 0 || chatLoading ? 'default' : 'pointer',
+                  }}
+                  onMouseEnter={e => { if (reports.length > 0 && !chatLoading) { e.target.style.background = '#1a1a1a'; e.target.style.borderColor = '#777' } }}
+                  onMouseLeave={e => { if (reports.length > 0) { e.target.style.background = '#111'; e.target.style.borderColor = '#333' } }}
                 >
-                  Download Chat PDF
+                  Generate Daily Briefing \u2192
                 </button>
-              )}
+              </div>
             </div>
 
-            <div style={{ flex: 1, overflowY: 'auto', padding: '16px' }}>
-              {messages.length === 0 && (
-                <div style={{ marginBottom: '16px' }}>
-                  <div style={{ fontSize: '11px', color: '#444', marginBottom: '14px' }}>Suggested queries:</div>
-                  {SUGGESTED_QUERIES.map((q, i) => (
-                    <button
-                      key={i}
-                      onClick={() => sendChat(q)}
-                      disabled={chatLoading}
-                      style={{
-                        display: 'block',
-                        width: '100%',
-                        textAlign: 'left',
-                        padding: '10px 12px',
-                        marginBottom: '6px',
-                        background: '#080808',
-                        border: '0.5px solid #1a1a1a',
-                        color: '#888',
-                        fontFamily: "'JetBrains Mono', monospace",
-                        fontSize: '10px',
-                        lineHeight: 1.5,
-                        cursor: chatLoading ? 'default' : 'pointer',
-                      }}
-                      onMouseEnter={e => { e.currentTarget.style.borderColor = '#333'; e.currentTarget.style.color = '#bbb' }}
-                      onMouseLeave={e => { e.currentTarget.style.borderColor = '#1a1a1a'; e.currentTarget.style.color = '#888' }}
-                    >
-                      {q}
-                    </button>
-                  ))}
+            {/* Stats bar */}
+            {reports.length > 0 && (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1px', background: '#111', borderBottom: '0.5px solid #1a1a1a' }}>
+                <div style={{ padding: '14px 20px', background: '#000' }}>
+                  <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '20px', fontWeight: 700, color: '#fff' }}>{reports.length}</div>
+                  <div style={{ fontSize: '9px', color: '#555', letterSpacing: '0.12em', textTransform: 'uppercase', marginTop: '2px' }}>Total Reports</div>
                 </div>
-              )}
+                <div style={{ padding: '14px 20px', background: '#000' }}>
+                  <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '20px', fontWeight: 700, color: '#fff' }}>{evalCount}</div>
+                  <div style={{ fontSize: '9px', color: '#555', letterSpacing: '0.12em', textTransform: 'uppercase', marginTop: '2px' }}>Evaluations</div>
+                </div>
+                <div style={{ padding: '14px 20px', background: '#000' }}>
+                  <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '20px', fontWeight: 700, color: '#fff' }}>{dorCount}</div>
+                  <div style={{ fontSize: '9px', color: '#555', letterSpacing: '0.12em', textTransform: 'uppercase', marginTop: '2px' }}>FTO DORs</div>
+                </div>
+                <div style={{ padding: '14px 20px', background: '#000' }}>
+                  <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '20px', fontWeight: 700, color: flaggedCount > 0 ? '#e44' : '#fff' }}>{flaggedCount}</div>
+                  <div style={{ fontSize: '9px', color: '#555', letterSpacing: '0.12em', textTransform: 'uppercase', marginTop: '2px' }}>Flagged</div>
+                </div>
+              </div>
+            )}
 
+            {/* Chat messages */}
+            <div style={{ flex: 1, overflowY: 'auto', padding: '20px 28px' }}>
               {messages.map((m, i) => (
-                <div key={i} style={{ marginBottom: '16px' }}>
+                <div key={i} style={{ marginBottom: '18px' }}>
                   <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '8px', letterSpacing: '0.15em', color: m.role === 'user' ? '#555' : '#335', textTransform: 'uppercase', marginBottom: '6px' }}>
                     {m.role === 'user' ? 'You' : 'Command Center AI'}
                   </div>
                   <div style={{
-                    fontSize: '13px',
+                    fontSize: '14px',
                     lineHeight: 1.8,
                     color: m.role === 'user' ? '#ccc' : '#ddd',
                     whiteSpace: 'pre-wrap',
-                    padding: m.role === 'assistant' ? '12px 14px' : '0',
+                    padding: m.role === 'assistant' ? '14px 18px' : '0',
                     background: m.role === 'assistant' ? '#060608' : 'transparent',
                     border: m.role === 'assistant' ? '0.5px solid #111' : 'none',
                   }}>
@@ -885,9 +764,36 @@ export default function CommandCenter() {
               <div ref={chatEndRef} />
             </div>
 
-            <div style={{ padding: '14px', borderTop: '0.5px solid #1a1a1a' }}>
+            {/* Suggested queries */}
+            {messages.length <= 1 && (
+              <div style={{ padding: '0 28px 12px', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                {SUGGESTED_QUERIES.map((q, i) => (
+                  <button
+                    key={i}
+                    onClick={() => sendChat(q)}
+                    disabled={chatLoading}
+                    style={{
+                      padding: '8px 14px',
+                      background: '#080808',
+                      border: '0.5px solid #1a1a1a',
+                      color: '#888',
+                      fontFamily: "'JetBrains Mono', monospace",
+                      fontSize: '11px',
+                      cursor: chatLoading ? 'default' : 'pointer',
+                    }}
+                    onMouseEnter={e => { e.currentTarget.style.borderColor = '#333'; e.currentTarget.style.color = '#bbb' }}
+                    onMouseLeave={e => { e.currentTarget.style.borderColor = '#1a1a1a'; e.currentTarget.style.color = '#888' }}
+                  >
+                    {q}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Upload hint + input */}
+            <div style={{ padding: '14px 28px', borderTop: '0.5px solid #1a1a1a' }}>
               <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '8px', color: '#444', letterSpacing: '0.05em', marginBottom: '8px', lineHeight: 1.5 }}>
-                Upload reports directly — PDF, Word, images, or CSV. The AI will extract the data and add it to the database.
+                Upload reports directly \u2014 PDF, Word, images, or CSV
               </div>
               <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                 <input
@@ -969,18 +875,10 @@ export default function CommandCenter() {
               height: auto !important;
               position: relative !important;
               top: auto !important;
-              max-height: 50vh;
+              max-height: 40vh;
             }
-            .cc-center {
-              height: auto !important;
-              min-height: 50vh;
-            }
-            .cc-chat {
-              width: 100% !important;
-              min-width: 100% !important;
+            .cc-main {
               height: 60vh !important;
-              position: relative !important;
-              top: auto !important;
             }
           }
         `}</style>
