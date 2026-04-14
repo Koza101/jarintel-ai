@@ -424,23 +424,31 @@ export default function CommandCenter() {
     const ext = file.name.split('.').pop().toLowerCase()
     const isImage = file.type.startsWith('image/')
     const isPdf = ext === 'pdf'
-    const isText = ['txt', 'csv'].includes(ext)
     let content, fileType
 
     try {
       if (isImage || isPdf) {
-        // Read as base64 for images and PDFs
-        const buffer = await file.arrayBuffer()
-        const bytes = new Uint8Array(buffer)
-        let binary = ''
-        for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i])
-        content = btoa(binary)
+        // Read as base64 using FileReader.readAsDataURL for reliable encoding
+        content = await new Promise((resolve, reject) => {
+          const reader = new FileReader()
+          reader.onload = () => {
+            // Strip the data:...;base64, prefix to get raw base64
+            const result = reader.result
+            const base64 = result.split(',')[1]
+            resolve(base64)
+          }
+          reader.onerror = () => reject(new Error('FileReader failed'))
+          reader.readAsDataURL(file)
+        })
         fileType = isPdf ? 'pdf' : 'image'
+        console.log(`[handleFileUpload] ${fileType} base64 length: ${content.length}`)
       } else {
         content = await file.text()
         fileType = 'text'
+        console.log(`[handleFileUpload] text content length: ${content.length}`)
       }
-    } catch {
+    } catch (err) {
+      console.error('[handleFileUpload] read error:', err)
       setMessages(prev => [...prev, { role: 'assistant', text: 'Error: Could not read the uploaded file.' }])
       return
     }
