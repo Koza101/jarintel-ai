@@ -28,6 +28,9 @@ export default async function handler(req, res) {
       .order('report_date', { ascending: false })
 
     if (error) throw error
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate')
+    res.setHeader('Pragma', 'no-cache')
+    res.setHeader('Expires', '0')
     res.status(200).json({ reports: data })
   } catch (err) {
     console.error('[command-center/reports] error:', err)
