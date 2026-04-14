@@ -69,6 +69,24 @@ function createWatermarkDataUrl() {
   })
 }
 
+function cleanText(str) {
+  if (!str) return str
+  return str
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/\*\*\*(.*?)\*\*\*/g, '$1')
+    .replace(/\*\*(.*?)\*\*/g, '$1')
+    .replace(/\*(.*?)\*/g, '$1')
+    .replace(/__(.*?)__/g, '$1')
+    .replace(/_(.*?)_/g, '$1')
+    .replace(/~~(.*?)~~/g, '$1')
+    .replace(/`{1,3}[^`]*`{1,3}/g, (m) => m.replace(/`/g, ''))
+    .replace(/^\s*[-*+]\s+/gm, '- ')
+    .replace(/^\s*>\s?/gm, '')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/^---+$/gm, '')
+    .replace(/\|/g, ' ')
+}
+
 function cleanMarkdown(text) {
   return text
     .replace(/#{1,3}\s+/g, '')
@@ -765,7 +783,7 @@ export default function CommandCenter() {
                   <div style={{ marginBottom: '24px', padding: '14px 18px', background: '#1a0a0a', border: '0.5px solid #331111' }}>
                     <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.15em', color: '#e44', textTransform: 'uppercase', marginBottom: '8px' }}>Flags</div>
                     {selectedReport.flags.map((f, i) => (
-                      <div key={i} style={{ fontSize: '13px', color: '#c88', marginBottom: '4px' }}>\u2022 {f}</div>
+                      <div key={i} style={{ fontSize: '13px', color: '#c88', marginBottom: '4px' }}>\u2022 {cleanText(f)}</div>
                     ))}
                   </div>
                 )}
@@ -773,7 +791,7 @@ export default function CommandCenter() {
                 {selectedReport.summary && (
                   <div style={{ marginBottom: '24px' }}>
                     <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.15em', color: '#888', textTransform: 'uppercase', marginBottom: '8px' }}>Summary</div>
-                    <div style={{ fontSize: '15px', lineHeight: 1.8, color: '#ccc' }}>{selectedReport.summary}</div>
+                    <div style={{ fontSize: '15px', lineHeight: 1.8, color: '#ccc' }}>{cleanText(selectedReport.summary)}</div>
                   </div>
                 )}
 
@@ -802,7 +820,7 @@ export default function CommandCenter() {
                   <div style={{ marginBottom: '24px' }}>
                     <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.15em', color: '#888', textTransform: 'uppercase', marginBottom: '8px' }}>Narrative</div>
                     <div style={{ fontSize: '15px', lineHeight: 1.8, color: '#ddd', padding: '16px 20px', background: '#080808', border: '0.5px solid #1a1a1a' }}>
-                      {selectedReport.content.narrative}
+                      {cleanText(selectedReport.content.narrative)}
                     </div>
                   </div>
                 )}
@@ -841,7 +859,7 @@ export default function CommandCenter() {
                   </div>
                 ) : (
                   <div style={{ fontSize: '15px', lineHeight: 1.8, color: '#ddd', whiteSpace: 'pre-wrap' }}>
-                    {briefing}
+                    {cleanText(briefing)}
                   </div>
                 )}
 
@@ -931,7 +949,7 @@ export default function CommandCenter() {
                     background: m.role === 'assistant' ? '#060608' : 'transparent',
                     border: m.role === 'assistant' ? '0.5px solid #111' : 'none',
                   }}>
-                    {m.text}
+                    {cleanText(m.text)}
                   </div>
                 </div>
               ))}

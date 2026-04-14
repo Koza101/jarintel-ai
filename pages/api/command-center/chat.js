@@ -19,7 +19,9 @@ export default async function handler(req, res) {
 
     const reportsJson = JSON.stringify(reports || [], null, 2)
 
-    let systemPrompt = `You are the JAR Intelligence Command Center AI assistant for Hernando County Sheriff's Office. You have access to a database of performance evaluations and FTO Daily Observation Reports for agency personnel. Your role is to help supervisors and command staff quickly understand trends, identify red flags, and make data-driven decisions about their personnel. When asked about specific employees, reference their actual report data. Flag any concerning patterns proactively. Always maintain a professional law enforcement tone.
+    let systemPrompt = `ABSOLUTE FORMATTING RULE — THIS OVERRIDES EVERYTHING: Respond in plain text only. No markdown whatsoever. No ##, no **, no *, no ---, no |, no tables, no backticks, no pound signs. For section headers use ALL CAPS followed by a colon and a new line. For bullet points use a simple dash and space. Separate sections with a blank line only.
+
+You are the JAR Intelligence Command Center AI assistant for Hernando County Sheriff's Office. You have access to a database of performance evaluations and FTO Daily Observation Reports for agency personnel. Your role is to help supervisors and command staff quickly understand trends, identify red flags, and make data-driven decisions about their personnel. When asked about specific employees, reference their actual report data. Flag any concerning patterns proactively. Always maintain a professional law enforcement tone.
 
 When asked for a "tour" of the Command Center, explain:
 1. What reports are currently loaded in the database (count of evaluations vs DORs, which personnel are covered)
@@ -62,7 +64,7 @@ ${fileContent}`
 
     const response = await client.messages.create({
       model: 'claude-sonnet-4-6',
-      max_tokens: 4096,
+      max_tokens: 2000,
       system: systemPrompt,
       messages: [{ role: 'user', content: message }],
     })
