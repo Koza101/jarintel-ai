@@ -49,9 +49,9 @@ export default function FreeTools() {
                   <span
                     key={label}
                     onClick={() => router.push(href)}
-                    style={{ fontFamily: "'Space Mono', monospace", fontSize: '12px', letterSpacing: '0.18em', textTransform: 'uppercase', color: label === 'Free Tools' ? '#fff' : '#888', cursor: 'pointer' }}
+                    style={{ fontFamily: "'Space Mono', monospace", fontSize: '12px', letterSpacing: '0.18em', textTransform: 'uppercase', color: label === 'Free Tools' ? '#fff' : '#aaa', cursor: 'pointer' }}
                     onMouseEnter={e => { if (label !== 'Free Tools') e.target.style.color = '#fff' }}
-                    onMouseLeave={e => { if (label !== 'Free Tools') e.target.style.color = '#888' }}
+                    onMouseLeave={e => { if (label !== 'Free Tools') e.target.style.color = '#aaa' }}
                   >
                     {label}
                   </span>
@@ -75,7 +75,7 @@ export default function FreeTools() {
                 <span
                   key={label}
                   onClick={() => { setMenuOpen(false); router.push(href) }}
-                  style={{ fontFamily: "'Space Mono', monospace", fontSize: '13px', letterSpacing: '0.18em', textTransform: 'uppercase', color: label === 'Free Tools' ? '#fff' : '#888', padding: '16px 20px', cursor: 'pointer', borderBottom: '0.5px solid #111', display: 'block' }}
+                  style={{ fontFamily: "'Space Mono', monospace", fontSize: '13px', letterSpacing: '0.18em', textTransform: 'uppercase', color: label === 'Free Tools' ? '#fff' : '#aaa', padding: '16px 20px', cursor: 'pointer', borderBottom: '0.5px solid #111', display: 'block' }}
                 >
                   {label}
                 </span>
@@ -86,9 +86,9 @@ export default function FreeTools() {
 
         {/* CONTENT */}
         <div className="mob-pad" style={{ padding: '100px 40px 60px' }}>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.3em', color: '#888', textTransform: 'uppercase', marginBottom: '10px' }}>// Free Tools</div>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '28px', fontWeight: 700, color: '#fff', marginBottom: '6px' }}>AI Tools</div>
-          <div className="mob-body" style={{ fontSize: '14px', color: '#bbb', letterSpacing: '0.08em', marginBottom: '40px' }}>Access requires verification — request access on each tool.</div>
+          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '10px', letterSpacing: '0.3em', color: '#666', textTransform: 'uppercase', marginBottom: '10px' }}>// Free Tools</div>
+          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '32px', fontWeight: 700, color: '#fff', marginBottom: '6px' }}>AI Tools</div>
+          <div className="mob-body" style={{ fontSize: '15px', color: '#ccc', letterSpacing: '0.08em', marginBottom: '40px', lineHeight: 1.8 }}>Access requires verification — request access on each tool.</div>
 
           {/* GRID */}
           <div className="mob-stack" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '1px', background: '#1a1a1a' }}>
@@ -100,10 +100,10 @@ export default function FreeTools() {
               onMouseEnter={e => e.currentTarget.style.background = '#0f0f0f'}
               onMouseLeave={e => e.currentTarget.style.background = '#000'}
             >
-              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.2em', color: '#888', textTransform: 'uppercase' }}>// Law Enforcement · HR</div>
-              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '14px', fontWeight: 700, color: '#fff', letterSpacing: '0.04em' }}>Performance Review Engine</div>
-              <div className="mob-body" style={{ fontSize: '11px', color: '#bbb', lineHeight: 1.7, flex: 1 }}>AI-generated performance reviews built around your agency's eval template. Anonymized before processing — no PII leaves your device unprotected.</div>
-              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.15em', color: '#888', textTransform: 'uppercase', marginTop: '12px', paddingTop: '14px', borderTop: '0.5px solid #1a1a1a' }}>Request Access →</div>
+              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '10px', letterSpacing: '0.2em', color: '#666', textTransform: 'uppercase' }}>// Law Enforcement · HR</div>
+              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '15px', fontWeight: 700, color: '#fff', letterSpacing: '0.04em' }}>Performance Review Engine</div>
+              <div className="mob-body" style={{ fontSize: '13px', color: '#ccc', lineHeight: 1.8, flex: 1 }}>AI-generated performance reviews built around your agency's eval template. Anonymized before processing — no PII leaves your device unprotected.</div>
+              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '10px', letterSpacing: '0.15em', color: '#aaa', textTransform: 'uppercase', marginTop: '12px', paddingTop: '14px', borderTop: '0.5px solid #1a1a1a' }}>Request Access →</div>
             </div>
 
             {/* ACTIVE CARD — Crime Intelligence Briefing */}
@@ -113,10 +113,10 @@ export default function FreeTools() {
               onMouseEnter={e => e.currentTarget.style.background = '#0f0f0f'}
               onMouseLeave={e => e.currentTarget.style.background = '#000'}
             >
-              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.2em', color: '#888', textTransform: 'uppercase' }}>// Law Enforcement · Intelligence</div>
-              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '14px', fontWeight: 700, color: '#fff', letterSpacing: '0.04em' }}>Crime Intelligence Briefing</div>
-              <div className="mob-body" style={{ fontSize: '11px', color: '#bbb', lineHeight: 1.7, flex: 1 }}>Upload a CAD or RMS export. AI geocodes incidents onto an interactive dark map, identifies hot spots and time patterns, and generates a command-ready intelligence briefing.</div>
-              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.15em', color: '#888', textTransform: 'uppercase', marginTop: '12px', paddingTop: '14px', borderTop: '0.5px solid #1a1a1a' }}>Request Access →</div>
+              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '10px', letterSpacing: '0.2em', color: '#666', textTransform: 'uppercase' }}>// Law Enforcement · Intelligence</div>
+              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '15px', fontWeight: 700, color: '#fff', letterSpacing: '0.04em' }}>Crime Intelligence Briefing</div>
+              <div className="mob-body" style={{ fontSize: '13px', color: '#ccc', lineHeight: 1.8, flex: 1 }}>Upload a CAD or RMS export. AI geocodes incidents onto an interactive dark map, identifies hot spots and time patterns, and generates a command-ready intelligence briefing.</div>
+              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '10px', letterSpacing: '0.15em', color: '#aaa', textTransform: 'uppercase', marginTop: '12px', paddingTop: '14px', borderTop: '0.5px solid #1a1a1a' }}>Request Access →</div>
             </div>
 
             {/* ACTIVE CARD — FTO Debrief */}
@@ -126,10 +126,10 @@ export default function FreeTools() {
               onMouseEnter={e => e.currentTarget.style.background = '#0f0f0f'}
               onMouseLeave={e => e.currentTarget.style.background = '#000'}
             >
-              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.2em', color: '#888', textTransform: 'uppercase' }}>// Law Enforcement · FTO</div>
-              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '14px', fontWeight: 700, color: '#fff', letterSpacing: '0.04em' }}>FTO Debrief Assistant</div>
-              <div className="mob-body" style={{ fontSize: '11px', color: '#bbb', lineHeight: 1.7, flex: 1 }}>Turn end-of-shift observations into a completed Daily Observation Report in minutes. AI scores all 27 categories and writes the narrative — FTOs spend time training, not on paperwork.</div>
-              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.15em', color: '#888', textTransform: 'uppercase', marginTop: '12px', paddingTop: '14px', borderTop: '0.5px solid #1a1a1a' }}>Generate DOR →</div>
+              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '10px', letterSpacing: '0.2em', color: '#666', textTransform: 'uppercase' }}>// Law Enforcement · FTO</div>
+              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '15px', fontWeight: 700, color: '#fff', letterSpacing: '0.04em' }}>FTO Debrief Assistant</div>
+              <div className="mob-body" style={{ fontSize: '13px', color: '#ccc', lineHeight: 1.8, flex: 1 }}>Turn end-of-shift observations into a completed Daily Observation Report in minutes. AI scores all 27 categories and writes the narrative — FTOs spend time training, not on paperwork.</div>
+              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '10px', letterSpacing: '0.15em', color: '#aaa', textTransform: 'uppercase', marginTop: '12px', paddingTop: '14px', borderTop: '0.5px solid #1a1a1a' }}>Generate DOR →</div>
             </div>
 
             {/* ACTIVE CARD — Video Intelligence */}
@@ -139,10 +139,10 @@ export default function FreeTools() {
               onMouseEnter={e => e.currentTarget.style.background = '#0f0f0f'}
               onMouseLeave={e => e.currentTarget.style.background = '#000'}
             >
-              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.2em', color: '#888', textTransform: 'uppercase' }}>// Law Enforcement · Intelligence</div>
-              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '14px', fontWeight: 700, color: '#fff', letterSpacing: '0.04em' }}>Video Intelligence</div>
-              <div className="mob-body" style={{ fontSize: '11px', color: '#bbb', lineHeight: 1.7, flex: 1 }}>Real-time AI analysis of surveillance footage with natural language search. Powered by AIS — reduce 60 days of manual footage review to under a week.</div>
-              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.15em', color: '#888', textTransform: 'uppercase', marginTop: '12px', paddingTop: '14px', borderTop: '0.5px solid #1a1a1a' }}>Request Demo →</div>
+              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '10px', letterSpacing: '0.2em', color: '#666', textTransform: 'uppercase' }}>// Law Enforcement · Intelligence</div>
+              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '15px', fontWeight: 700, color: '#fff', letterSpacing: '0.04em' }}>Video Intelligence</div>
+              <div className="mob-body" style={{ fontSize: '13px', color: '#ccc', lineHeight: 1.8, flex: 1 }}>Real-time AI analysis of surveillance footage with natural language search. Powered by AIS — reduce 60 days of manual footage review to under a week.</div>
+              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '10px', letterSpacing: '0.15em', color: '#aaa', textTransform: 'uppercase', marginTop: '12px', paddingTop: '14px', borderTop: '0.5px solid #1a1a1a' }}>Request Demo →</div>
             </div>
 
             {/* ACTIVE CARD — Command Center */}
@@ -152,17 +152,17 @@ export default function FreeTools() {
               onMouseEnter={e => e.currentTarget.style.background = '#0f0f0f'}
               onMouseLeave={e => e.currentTarget.style.background = '#000'}
             >
-              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.2em', color: '#888', textTransform: 'uppercase' }}>// Law Enforcement · Command</div>
-              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '14px', fontWeight: 700, color: '#fff', letterSpacing: '0.04em' }}>Command Center</div>
-              <div className="mob-body" style={{ fontSize: '11px', color: '#bbb', lineHeight: 1.7, flex: 1 }}>AI-powered supervisor dashboard. Query your entire personnel report database through natural language. Surface red flags, track FTO trainee progress, and get daily briefings automatically.</div>
-              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.15em', color: '#888', textTransform: 'uppercase', marginTop: '12px', paddingTop: '14px', borderTop: '0.5px solid #1a1a1a' }}>Launch Dashboard →</div>
+              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '10px', letterSpacing: '0.2em', color: '#666', textTransform: 'uppercase' }}>// Law Enforcement · Command</div>
+              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '15px', fontWeight: 700, color: '#fff', letterSpacing: '0.04em' }}>Command Center</div>
+              <div className="mob-body" style={{ fontSize: '13px', color: '#ccc', lineHeight: 1.8, flex: 1 }}>AI-powered supervisor dashboard. Query your entire personnel report database through natural language. Surface red flags, track FTO trainee progress, and get daily briefings automatically.</div>
+              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '10px', letterSpacing: '0.15em', color: '#aaa', textTransform: 'uppercase', marginTop: '12px', paddingTop: '14px', borderTop: '0.5px solid #1a1a1a' }}>Launch Dashboard →</div>
             </div>
 
           </div>
 
           {/* SOLUTIONS CTA */}
           <div style={{ borderTop: '0.5px solid #1a1a1a', marginTop: '48px', paddingTop: '40px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
-            <div className="mob-body" style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '14px', color: '#555' }}>
+            <div className="mob-body" style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '15px', color: '#666' }}>
               Need something built for your specific workflow?
             </div>
             <span

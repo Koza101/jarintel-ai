@@ -36,9 +36,9 @@ function anonymizeText(text, names) {
 }
 
 const inputStyle = {
-  background: '#080808',
-  border: '0.5px solid #222',
-  color: '#bbb',
+  background: '#0a0a0a',
+  border: '1px solid #333',
+  color: '#fff',
   fontFamily: "'JetBrains Mono', monospace",
   fontSize: '15px',
   lineHeight: 1.7,
@@ -53,7 +53,7 @@ const labelStyle = {
   fontSize: '13px',
   letterSpacing: '0.22em',
   textTransform: 'uppercase',
-  color: '#888',
+  color: '#aaa',
   marginBottom: '8px',
   display: 'block',
 }
@@ -63,18 +63,18 @@ const sectionHeadStyle = {
   fontSize: '16px',
   letterSpacing: '0.18em',
   textTransform: 'uppercase',
-  color: '#888',
+  color: '#fff',
   marginBottom: '20px',
 }
 
 const ghostBtn = {
   fontFamily: "'Space Mono', monospace",
-  fontSize: '12px',
+  fontSize: '13px',
   letterSpacing: '0.22em',
   textTransform: 'uppercase',
-  color: '#888',
+  color: '#aaa',
   background: 'transparent',
-  border: '0.5px solid #333',
+  border: '1px solid #333',
   padding: '13px 0',
   cursor: 'pointer',
   width: '100%',
@@ -394,9 +394,9 @@ export default function PerformanceReview() {
               <div className="mob-nav-links" style={{ display: 'flex', gap: '36px', alignItems: 'center' }}>
                 {['Home', 'Free Tools'].map(item => (
                   <span key={item} onClick={() => router.push(item === 'Home' ? '/' : '/free-tools')}
-                    style={{ fontFamily: "'Space Mono', monospace", fontSize: '12px', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#888', cursor: 'pointer' }}
+                    style={{ fontFamily: "'Space Mono', monospace", fontSize: '12px', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#aaa', cursor: 'pointer' }}
                     onMouseEnter={e => e.target.style.color = '#fff'}
-                    onMouseLeave={e => e.target.style.color = '#888'}
+                    onMouseLeave={e => e.target.style.color = '#aaa'}
                   >{item}</span>
                 ))}
               </div>
@@ -417,7 +417,7 @@ export default function PerformanceReview() {
               {['Home', 'Free Tools'].map(item => (
                 <span key={item}
                   onClick={() => { setMenuOpen(false); router.push(item === 'Home' ? '/' : '/free-tools') }}
-                  style={{ fontFamily: "'Space Mono', monospace", fontSize: '13px', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#888', padding: '16px 20px', cursor: 'pointer', borderBottom: '0.5px solid #111', display: 'block' }}
+                  style={{ fontFamily: "'Space Mono', monospace", fontSize: '13px', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#aaa', padding: '16px 20px', cursor: 'pointer', borderBottom: '0.5px solid #111', display: 'block' }}
                 >{item}</span>
               ))}
             </div>
@@ -429,11 +429,11 @@ export default function PerformanceReview() {
           <button onClick={() => router.push('/free-tools')}
             style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#888', background: 'transparent', border: 'none', cursor: 'pointer', padding: 0, marginBottom: '28px', display: 'block' }}
             onMouseEnter={e => e.target.style.color = '#fff'}
-            onMouseLeave={e => e.target.style.color = '#888'}
+            onMouseLeave={e => e.target.style.color = '#aaa'}
           >← Free Tools</button>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.3em', color: '#888', textTransform: 'uppercase', marginBottom: '10px' }}>// Law Enforcement · HR</div>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '28px', fontWeight: 700, color: '#fff', marginBottom: '8px' }}>Performance Review Engine</div>
-          <div style={{ fontSize: '14px', color: '#bbb', letterSpacing: '0.06em', lineHeight: 1.8, marginBottom: '48px', maxWidth: '560px' }}>
+          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '10px', letterSpacing: '0.3em', color: '#666', textTransform: 'uppercase', marginBottom: '10px' }}>// Law Enforcement · HR</div>
+          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '32px', fontWeight: 700, color: '#fff', marginBottom: '8px' }}>Performance Review Engine</div>
+          <div style={{ fontSize: '15px', color: '#ccc', letterSpacing: '0.06em', lineHeight: 1.8, marginBottom: '48px', maxWidth: '560px' }}>
             AI-generated evaluations built around your agency's template. Employee names are anonymized on your device before any data is transmitted.
           </div>
           <div style={{ width: '100%', height: '0.5px', background: '#1a1a1a', marginBottom: '56px' }} />
@@ -472,7 +472,7 @@ export default function PerformanceReview() {
               {/* Anonymization */}
               <div style={{ background: '#080808', border: '0.5px solid #1a1a1a', padding: '28px' }}>
                 <div style={{ ...sectionHeadStyle, marginBottom: '6px' }}>// Anonymization</div>
-                <div style={{ fontSize: '14px', color: '#bbb', lineHeight: 1.8, marginBottom: '20px' }}>
+                <div style={{ fontSize: '15px', color: '#ccc', lineHeight: 1.8, marginBottom: '20px' }}>
                   Enter employee names (one per line). They will be replaced with Employee A, B, C... before any data leaves your device.
                 </div>
                 <label style={labelStyle}>Employee Names</label>
@@ -530,7 +530,7 @@ export default function PerformanceReview() {
                     }}
                     style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#888', background: 'transparent', border: '0.5px solid #333', padding: '8px 16px', cursor: 'pointer' }}
                     onMouseEnter={e => { e.target.style.color = '#fff'; e.target.style.borderColor = '#777' }}
-                    onMouseLeave={e => { e.target.style.color = '#888'; e.target.style.borderColor = '#333' }}
+                    onMouseLeave={e => { e.target.style.color = '#aaa'; e.target.style.borderColor = '#333' }}
                   >Download Word Template</button>
                 </div>
 
@@ -629,7 +629,7 @@ export default function PerformanceReview() {
                     }}
                     style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.15em', color: '#888', background: 'transparent', border: '0.5px solid #333', padding: '0 16px', cursor: 'pointer', whiteSpace: 'nowrap' }}
                     onMouseEnter={e => { e.target.style.color = '#fff'; e.target.style.borderColor = '#777' }}
-                    onMouseLeave={e => { e.target.style.color = '#888'; e.target.style.borderColor = '#333' }}
+                    onMouseLeave={e => { e.target.style.color = '#aaa'; e.target.style.borderColor = '#333' }}
                   >Add →</button>
                 </div>
               </div>
@@ -637,7 +637,7 @@ export default function PerformanceReview() {
               {/* Supervisor notes */}
               <div>
                 <label style={labelStyle}>Supervisor Notes</label>
-                <div style={{ fontSize: '14px', color: '#bbb', lineHeight: 1.8, marginBottom: '10px' }}>
+                <div style={{ fontSize: '15px', color: '#ccc', lineHeight: 1.8, marginBottom: '10px' }}>
                   Paste or type your notes. Employee names listed above will be anonymized automatically.
                 </div>
                 <textarea
@@ -720,7 +720,7 @@ export default function PerformanceReview() {
             {apiError && (
               <div style={{ marginTop: '32px', padding: '20px', background: '#0a0000', border: '0.5px solid #3a1a1a' }}>
                 <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.2em', textTransform: 'uppercase', color: '#c44', marginBottom: '6px' }}>Error</div>
-                <div style={{ fontSize: '14px', color: '#c44', lineHeight: 1.7 }}>{apiError}</div>
+                <div style={{ fontSize: '15px', color: '#c44', lineHeight: 1.8 }}>{apiError}</div>
               </div>
             )}
 
@@ -734,15 +734,15 @@ export default function PerformanceReview() {
                       onClick={() => generatePDF(output, evalPeriod)}
                       style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#888', background: 'transparent', border: '0.5px solid #333', padding: '8px 16px', cursor: 'pointer' }}
                       onMouseEnter={e => { e.target.style.color = '#fff'; e.target.style.borderColor = '#777' }}
-                      onMouseLeave={e => { e.target.style.color = '#888'; e.target.style.borderColor = '#333' }}
+                      onMouseLeave={e => { e.target.style.color = '#aaa'; e.target.style.borderColor = '#333' }}
                     >Download PDF</button>
                   </div>
                 </div>
                 <div style={{ background: '#080808', border: '0.5px solid #1a1a1a', padding: '32px' }}>
                   {output.split('\n').map((line, i) => (
                     <div key={i} style={{
-                      fontSize: '14px', lineHeight: 1.9, fontFamily: "'JetBrains Mono', monospace",
-                      color: line.trim() === '' ? 'transparent' : line.match(/^[A-Z\s]{4,}:?$/) ? '#fff' : '#bbb',
+                      fontSize: '15px', lineHeight: 1.9, fontFamily: "'JetBrains Mono', monospace",
+                      color: line.trim() === '' ? 'transparent' : line.match(/^[A-Z\s]{4,}:?$/) ? '#fff' : '#ddd',
                       fontWeight: line.match(/^[A-Z\s]{4,}:?$/) ? 700 : 300,
                       letterSpacing: line.match(/^[A-Z\s]{4,}:?$/) ? '0.06em' : 'normal',
                       marginTop: line.match(/^[A-Z\s]{4,}:?$/) ? '24px' : 0,
@@ -782,7 +782,7 @@ export default function PerformanceReview() {
             onClick={() => router.push('/contact')}
             style={{ fontFamily: "'Space Mono', monospace", fontSize: '12px', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#888', background: 'transparent', border: '0.5px solid #333', padding: '13px 28px', cursor: 'pointer' }}
             onMouseEnter={e => { e.target.style.color = '#fff'; e.target.style.borderColor = '#777' }}
-            onMouseLeave={e => { e.target.style.color = '#888'; e.target.style.borderColor = '#333' }}
+            onMouseLeave={e => { e.target.style.color = '#aaa'; e.target.style.borderColor = '#333' }}
           >Request Pro Access →</button>
         </div>
 

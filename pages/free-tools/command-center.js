@@ -3,6 +3,7 @@ import { useRouter } from 'next/router'
 import { useState, useEffect, useRef } from 'react'
 
 const SUGGESTED_QUERIES = [
+  'Give me a tour of this Command Center',
   'Who needs immediate attention?',
   "Summarize Bennett's DOR trend",
   'Show me all red flags',
@@ -32,6 +33,12 @@ export default function CommandCenter() {
   const [chatInput, setChatInput] = useState('')
   const [chatLoading, setChatLoading] = useState(false)
   const [seeding, setSeeding] = useState(false)
+  const [seedSuccess, setSeedSuccess] = useState(false)
+  const [showAddModal, setShowAddModal] = useState(false)
+  const [addForm, setAddForm] = useState({ report_type: 'Performance Evaluation', subject_name: '', submitted_by: '', report_date: '', phase: '', notes: '' })
+  const [addFile, setAddFile] = useState(null)
+  const [addLoading, setAddLoading] = useState(false)
+  const [addError, setAddError] = useState('')
   const chatEndRef = useRef(null)
 
   const navItems = [
@@ -111,16 +118,68 @@ export default function CommandCenter() {
 
   async function seedData() {
     setSeeding(true)
+    setSeedSuccess(false)
     try {
       const res = await fetch('/api/command-center/seed', { method: 'POST' })
       if (res.ok) {
         const rpts = await fetchReports()
         if (rpts.length > 0) generateBriefing()
+        setSeedSuccess(true)
+        setTimeout(() => setSeedSuccess(false), 4000)
       }
     } catch (err) {
       console.error('Seed failed:', err)
     }
     setSeeding(false)
+  }
+
+  async function handleAddReport(e) {
+    e.preventDefault()
+    setAddLoading(true)
+    setAddError('')
+    let notes = addForm.notes
+
+    // Read file contents if uploaded
+    if (addFile) {
+      try {
+        const text = await addFile.text()
+        notes = text + (notes ? '\n\n---\nAdditional notes:\n' + notes : '')
+      } catch {
+        setAddError('Failed to read uploaded file.')
+        setAddLoading(false)
+        return
+      }
+    }
+
+    if (!notes.trim()) {
+      setAddError('Please provide notes or upload a file.')
+      setAddLoading(false)
+      return
+    }
+
+    try {
+      const res = await fetch('/api/command-center/add-report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...addForm, notes }),
+      })
+      if (res.ok) {
+        const data = await res.json()
+        const rpts = await fetchReports()
+        if (rpts.length > 0) generateBriefing()
+        setShowAddModal(false)
+        setAddForm({ report_type: 'Performance Evaluation', subject_name: '', submitted_by: '', report_date: '', phase: '', notes: '' })
+        setAddFile(null)
+        // Auto-select the new report
+        if (data.report) setSelectedReport(data.report)
+      } else {
+        const err = await res.json()
+        setAddError(err.error || 'Failed to add report.')
+      }
+    } catch {
+      setAddError('Network error.')
+    }
+    setAddLoading(false)
   }
 
   const filtered = reports.filter(r => {
@@ -138,7 +197,7 @@ export default function CommandCenter() {
         <title>Command Center — JAR Intelligence</title>
       </Head>
 
-      <main style={{ background: '#000', minHeight: '100vh', fontFamily: "'JetBrains Mono', monospace", color: '#bbb' }}>
+      <main style={{ background: '#000', minHeight: '100vh', fontFamily: "'JetBrains Mono', monospace", color: '#ccc' }}>
 
         {/* NAV */}
         <nav style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100, background: 'rgba(0,0,0,0.96)', borderBottom: '0.5px solid #1a1a1a' }}>
@@ -168,9 +227,9 @@ export default function CommandCenter() {
                   <span
                     key={label}
                     onClick={() => router.push(href)}
-                    style={{ fontFamily: "'Space Mono', monospace", fontSize: '12px', letterSpacing: '0.18em', textTransform: 'uppercase', color: label === 'Free Tools' ? '#fff' : '#888', cursor: 'pointer' }}
+                    style={{ fontFamily: "'Space Mono', monospace", fontSize: '12px', letterSpacing: '0.18em', textTransform: 'uppercase', color: label === 'Free Tools' ? '#fff' : '#aaa', cursor: 'pointer' }}
                     onMouseEnter={e => { if (label !== 'Free Tools') e.target.style.color = '#fff' }}
-                    onMouseLeave={e => { if (label !== 'Free Tools') e.target.style.color = '#888' }}
+                    onMouseLeave={e => { if (label !== 'Free Tools') e.target.style.color = '#aaa' }}
                   >
                     {label}
                   </span>
@@ -194,7 +253,7 @@ export default function CommandCenter() {
                 <span
                   key={label}
                   onClick={() => { setMenuOpen(false); router.push(href) }}
-                  style={{ fontFamily: "'Space Mono', monospace", fontSize: '13px', letterSpacing: '0.18em', textTransform: 'uppercase', color: label === 'Free Tools' ? '#fff' : '#888', padding: '16px 20px', cursor: 'pointer', borderBottom: '0.5px solid #111', display: 'block' }}
+                  style={{ fontFamily: "'Space Mono', monospace", fontSize: '13px', letterSpacing: '0.18em', textTransform: 'uppercase', color: label === 'Free Tools' ? '#fff' : '#aaa', padding: '16px 20px', cursor: 'pointer', borderBottom: '0.5px solid #111', display: 'block' }}
                 >
                   {label}
                 </span>
@@ -210,7 +269,35 @@ export default function CommandCenter() {
           <div className="cc-sidebar" style={{ width: '280px', minWidth: '280px', borderRight: '0.5px solid #1a1a1a', display: 'flex', flexDirection: 'column', height: 'calc(100vh - 65px)', position: 'sticky', top: '65px' }}>
             <div style={{ padding: '24px 20px 16px' }}>
               <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '12px', fontWeight: 700, color: '#fff', letterSpacing: '0.04em', marginBottom: '4px' }}>Hernando County Sheriff&#39;s Office</div>
-              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.2em', color: '#555', textTransform: 'uppercase' }}>// Command Center</div>
+              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.2em', color: '#666', textTransform: 'uppercase' }}>// Command Center</div>
+            </div>
+
+            {/* SEED DEMO DATA — top of sidebar */}
+            <div style={{ padding: '0 20px 16px' }}>
+              <button
+                onClick={seedData}
+                disabled={seeding}
+                style={{
+                  width: '100%',
+                  padding: '12px',
+                  background: 'transparent',
+                  border: '1px solid #fff',
+                  color: seeding ? '#555' : '#fff',
+                  fontFamily: "'Space Mono', monospace",
+                  fontSize: '14px',
+                  letterSpacing: '0.1em',
+                  cursor: seeding ? 'default' : 'pointer',
+                }}
+                onMouseEnter={e => { if (!seeding) { e.currentTarget.style.background = '#111' } }}
+                onMouseLeave={e => { e.currentTarget.style.background = 'transparent' }}
+              >
+                {seeding ? 'Loading...' : '\u27F3 Load Demo Data'}
+              </button>
+              {seedSuccess ? (
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '11px', color: '#2d5', marginTop: '8px', textAlign: 'center', letterSpacing: '0.05em' }}>18 reports loaded</div>
+              ) : (
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: '#444', marginTop: '8px', textAlign: 'center', letterSpacing: '0.05em' }}>Populates sample performance evals &amp; DORs</div>
+              )}
             </div>
 
             <div style={{ display: 'flex', borderTop: '0.5px solid #1a1a1a', borderBottom: '0.5px solid #1a1a1a' }}>
@@ -245,10 +332,32 @@ export default function CommandCenter() {
               ))}
             </div>
 
+            {/* + ADD REPORT BUTTON */}
+            <div style={{ padding: '12px 20px', borderBottom: '0.5px solid #1a1a1a' }}>
+              <button
+                onClick={() => setShowAddModal(true)}
+                style={{
+                  width: '100%',
+                  padding: '10px',
+                  background: 'transparent',
+                  border: '1px solid #fff',
+                  color: '#fff',
+                  fontFamily: "'Space Mono', monospace",
+                  fontSize: '13px',
+                  letterSpacing: '0.1em',
+                  cursor: 'pointer',
+                }}
+                onMouseEnter={e => { e.currentTarget.style.background = '#111' }}
+                onMouseLeave={e => { e.currentTarget.style.background = 'transparent' }}
+              >
+                + Add Report
+              </button>
+            </div>
+
             <div style={{ flex: 1, overflowY: 'auto' }}>
               {filtered.length === 0 && (
                 <div style={{ padding: '20px', color: '#444', fontSize: '11px', textAlign: 'center' }}>
-                  {reports.length === 0 ? 'No reports. Seed demo data below.' : 'No reports match this filter.'}
+                  {reports.length === 0 ? 'No reports. Load demo data above.' : 'No reports match this filter.'}
                 </div>
               )}
               {filtered.map(r => {
@@ -274,34 +383,13 @@ export default function CommandCenter() {
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginLeft: '15px' }}>
                       <span style={{ fontSize: '9px', color: '#555', letterSpacing: '0.1em' }}>
                         {r.report_type === 'Performance Evaluation' ? 'EVAL' : 'DOR'}
-                        {r.phase ? ` · ${r.phase}` : ''}
+                        {r.phase ? ` \u00B7 ${r.phase}` : ''}
                       </span>
                       <span style={{ fontSize: '9px', color: '#444' }}>{r.report_date}</span>
                     </div>
                   </div>
                 )
               })}
-            </div>
-
-            <div style={{ padding: '16px 20px', borderTop: '0.5px solid #1a1a1a' }}>
-              <button
-                onClick={seedData}
-                disabled={seeding}
-                style={{
-                  width: '100%',
-                  padding: '10px',
-                  background: 'transparent',
-                  border: '0.5px solid #222',
-                  color: seeding ? '#444' : '#888',
-                  fontFamily: "'Space Mono', monospace",
-                  fontSize: '9px',
-                  letterSpacing: '0.15em',
-                  textTransform: 'uppercase',
-                  cursor: seeding ? 'default' : 'pointer',
-                }}
-              >
-                {seeding ? 'Seeding...' : 'Seed Demo Data'}
-              </button>
             </div>
           </div>
 
@@ -311,28 +399,30 @@ export default function CommandCenter() {
               <>
                 <button
                   onClick={() => setSelectedReport(null)}
-                  style={{ background: 'transparent', border: 'none', color: '#555', fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.15em', textTransform: 'uppercase', cursor: 'pointer', marginBottom: '20px', padding: 0 }}
+                  style={{ background: 'transparent', border: 'none', color: '#aaa', fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.15em', textTransform: 'uppercase', cursor: 'pointer', marginBottom: '20px', padding: 0 }}
+                  onMouseEnter={e => e.target.style.color = '#fff'}
+                  onMouseLeave={e => e.target.style.color = '#aaa'}
                 >
-                  ← Back to Briefing
+                  \u2190 Back to Briefing
                 </button>
 
-                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.2em', color: '#555', textTransform: 'uppercase', marginBottom: '8px' }}>
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.2em', color: '#666', textTransform: 'uppercase', marginBottom: '8px' }}>
                   // {selectedReport.report_type}
                 </div>
-                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '20px', fontWeight: 700, color: '#fff', marginBottom: '4px' }}>
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '22px', fontWeight: 700, color: '#fff', marginBottom: '4px' }}>
                   {selectedReport.subject_name}
                 </div>
-                <div style={{ fontSize: '11px', color: '#555', marginBottom: '24px' }}>
+                <div style={{ fontSize: '13px', color: '#555', marginBottom: '24px' }}>
                   {selectedReport.report_date}
-                  {selectedReport.phase && ` · ${selectedReport.phase}`}
-                  {selectedReport.submitted_by && ` · by ${selectedReport.submitted_by}`}
+                  {selectedReport.phase && ` \u00B7 ${selectedReport.phase}`}
+                  {selectedReport.submitted_by && ` \u00B7 by ${selectedReport.submitted_by}`}
                 </div>
 
                 {selectedReport.flags && selectedReport.flags.length > 0 && (
                   <div style={{ marginBottom: '24px', padding: '14px 18px', background: '#1a0a0a', border: '0.5px solid #331111' }}>
                     <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.15em', color: '#e44', textTransform: 'uppercase', marginBottom: '8px' }}>Flags</div>
                     {selectedReport.flags.map((f, i) => (
-                      <div key={i} style={{ fontSize: '11px', color: '#c88', marginBottom: '4px' }}>• {f}</div>
+                      <div key={i} style={{ fontSize: '13px', color: '#c88', marginBottom: '4px' }}>\u2022 {f}</div>
                     ))}
                   </div>
                 )}
@@ -340,7 +430,7 @@ export default function CommandCenter() {
                 {selectedReport.summary && (
                   <div style={{ marginBottom: '24px' }}>
                     <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.15em', color: '#888', textTransform: 'uppercase', marginBottom: '8px' }}>Summary</div>
-                    <div style={{ fontSize: '12px', lineHeight: 1.7, color: '#bbb' }}>{selectedReport.summary}</div>
+                    <div style={{ fontSize: '15px', lineHeight: 1.8, color: '#ccc' }}>{selectedReport.summary}</div>
                   </div>
                 )}
 
@@ -350,10 +440,10 @@ export default function CommandCenter() {
                     <div style={{ display: 'grid', gap: '1px', background: '#111' }}>
                       {Object.entries(selectedReport.content.scores).map(([cat, score]) => (
                         <div key={cat} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', background: '#000' }}>
-                          <span style={{ fontSize: '11px', color: '#bbb' }}>{cat}</span>
+                          <span style={{ fontSize: '14px', color: '#fff', fontWeight: 600 }}>{cat}</span>
                           <span style={{
                             fontFamily: "'Space Mono', monospace",
-                            fontSize: '12px',
+                            fontSize: '14px',
                             fontWeight: 700,
                             color: score <= 2 ? '#e44' : score >= 4 ? '#2d5' : '#888',
                           }}>
@@ -368,7 +458,7 @@ export default function CommandCenter() {
                 {selectedReport.content?.narrative && (
                   <div style={{ marginBottom: '24px' }}>
                     <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.15em', color: '#888', textTransform: 'uppercase', marginBottom: '8px' }}>Narrative</div>
-                    <div style={{ fontSize: '12px', lineHeight: 1.8, color: '#bbb', padding: '16px 20px', background: '#080808', border: '0.5px solid #1a1a1a' }}>
+                    <div style={{ fontSize: '15px', lineHeight: 1.8, color: '#ddd', padding: '16px 20px', background: '#080808', border: '0.5px solid #1a1a1a' }}>
                       {selectedReport.content.narrative}
                     </div>
                   </div>
@@ -376,24 +466,24 @@ export default function CommandCenter() {
               </>
             ) : (
               <>
-                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.2em', color: '#555', textTransform: 'uppercase', marginBottom: '8px' }}>
-                  // Daily Command Briefing — {today}
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.2em', color: '#666', textTransform: 'uppercase', marginBottom: '8px' }}>
+                  // Daily Command Briefing \u2014 {today}
                 </div>
-                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '20px', fontWeight: 700, color: '#fff', marginBottom: '24px' }}>
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '22px', fontWeight: 700, color: '#fff', marginBottom: '24px' }}>
                   Command Briefing
                 </div>
 
                 {reports.length === 0 ? (
                   <div style={{ padding: '40px', border: '0.5px solid #1a1a1a', textAlign: 'center' }}>
-                    <div style={{ fontSize: '12px', color: '#555', marginBottom: '12px' }}>No reports in the database.</div>
-                    <div style={{ fontSize: '11px', color: '#444' }}>Click &quot;Seed Demo Data&quot; in the sidebar to populate sample data.</div>
+                    <div style={{ fontSize: '15px', color: '#555', marginBottom: '12px' }}>No reports in the database.</div>
+                    <div style={{ fontSize: '13px', color: '#444' }}>Click &quot;\u27F3 Load Demo Data&quot; in the sidebar to populate sample data.</div>
                   </div>
                 ) : briefingLoading ? (
                   <div style={{ padding: '40px', textAlign: 'center' }}>
-                    <div style={{ fontSize: '11px', color: '#555', letterSpacing: '0.1em' }}>Generating briefing...</div>
+                    <div style={{ fontSize: '13px', color: '#555', letterSpacing: '0.1em' }}>Generating briefing...</div>
                   </div>
                 ) : (
-                  <div style={{ fontSize: '12px', lineHeight: 1.9, color: '#bbb', whiteSpace: 'pre-wrap' }}>
+                  <div style={{ fontSize: '15px', lineHeight: 1.8, color: '#ddd', whiteSpace: 'pre-wrap' }}>
                     {briefing}
                   </div>
                 )}
@@ -425,7 +515,7 @@ export default function CommandCenter() {
           {/* RIGHT PANEL — AI CHAT */}
           <div className="cc-chat" style={{ width: '340px', minWidth: '340px', borderLeft: '0.5px solid #1a1a1a', display: 'flex', flexDirection: 'column', height: 'calc(100vh - 65px)', position: 'sticky', top: '65px' }}>
             <div style={{ padding: '20px', borderBottom: '0.5px solid #1a1a1a' }}>
-              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.2em', color: '#555', textTransform: 'uppercase' }}>// AI Assistant</div>
+              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.2em', color: '#666', textTransform: 'uppercase' }}>// AI Assistant</div>
             </div>
 
             <div style={{ flex: 1, overflowY: 'auto', padding: '16px' }}>
@@ -466,9 +556,9 @@ export default function CommandCenter() {
                     {m.role === 'user' ? 'You' : 'Command Center AI'}
                   </div>
                   <div style={{
-                    fontSize: '11px',
+                    fontSize: '13px',
                     lineHeight: 1.8,
-                    color: m.role === 'user' ? '#bbb' : '#999',
+                    color: m.role === 'user' ? '#ccc' : '#ddd',
                     whiteSpace: 'pre-wrap',
                     padding: m.role === 'assistant' ? '12px 14px' : '0',
                     background: m.role === 'assistant' ? '#060608' : 'transparent',
@@ -495,11 +585,11 @@ export default function CommandCenter() {
                   style={{
                     flex: 1,
                     padding: '10px 12px',
-                    background: '#080808',
-                    border: '0.5px solid #1a1a1a',
-                    color: '#bbb',
+                    background: '#0a0a0a',
+                    border: '1px solid #333',
+                    color: '#fff',
                     fontFamily: "'JetBrains Mono', monospace",
-                    fontSize: '11px',
+                    fontSize: '15px',
                     outline: 'none',
                   }}
                 />
@@ -525,6 +615,142 @@ export default function CommandCenter() {
           </div>
 
         </div>
+
+        {/* ADD REPORT MODAL */}
+        {showAddModal && (
+          <div style={{ position: 'fixed', inset: 0, zIndex: 200, background: 'rgba(0,0,0,0.85)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
+            <div style={{ background: '#0a0a0a', border: '1px solid #333', maxWidth: '560px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '32px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '18px', fontWeight: 700, color: '#fff' }}>Add Report</div>
+                <button
+                  onClick={() => { setShowAddModal(false); setAddError('') }}
+                  style={{ background: 'transparent', border: 'none', color: '#555', fontSize: '20px', cursor: 'pointer', padding: '4px 8px', lineHeight: 1 }}
+                  onMouseEnter={e => e.target.style.color = '#fff'}
+                  onMouseLeave={e => e.target.style.color = '#555'}
+                >
+                  \u00D7
+                </button>
+              </div>
+
+              <form onSubmit={handleAddReport} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                {/* Report Type */}
+                <div>
+                  <label style={{ fontFamily: "'Space Mono', monospace", fontSize: '13px', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#aaa', marginBottom: '8px', display: 'block' }}>Report Type</label>
+                  <select
+                    value={addForm.report_type}
+                    onChange={e => setAddForm(f => ({ ...f, report_type: e.target.value, phase: '' }))}
+                    style={{ background: '#0a0a0a', border: '1px solid #333', color: '#fff', fontFamily: "'JetBrains Mono', monospace", fontSize: '15px', padding: '12px 14px', outline: 'none', width: '100%', boxSizing: 'border-box' }}
+                  >
+                    <option value="Performance Evaluation">Performance Evaluation</option>
+                    <option value="FTO Daily Observation Report">FTO Daily Observation Report</option>
+                  </select>
+                </div>
+
+                {/* Subject Name */}
+                <div>
+                  <label style={{ fontFamily: "'Space Mono', monospace", fontSize: '13px', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#aaa', marginBottom: '8px', display: 'block' }}>Subject Name</label>
+                  <input
+                    type="text"
+                    required
+                    value={addForm.subject_name}
+                    onChange={e => setAddForm(f => ({ ...f, subject_name: e.target.value }))}
+                    placeholder="Deputy / Trainee name"
+                    style={{ background: '#0a0a0a', border: '1px solid #333', color: '#fff', fontFamily: "'JetBrains Mono', monospace", fontSize: '15px', padding: '12px 14px', outline: 'none', width: '100%', boxSizing: 'border-box' }}
+                  />
+                </div>
+
+                {/* Submitted By */}
+                <div>
+                  <label style={{ fontFamily: "'Space Mono', monospace", fontSize: '13px', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#aaa', marginBottom: '8px', display: 'block' }}>Submitted By</label>
+                  <input
+                    type="text"
+                    value={addForm.submitted_by}
+                    onChange={e => setAddForm(f => ({ ...f, submitted_by: e.target.value }))}
+                    placeholder="Supervisor / FTO name"
+                    style={{ background: '#0a0a0a', border: '1px solid #333', color: '#fff', fontFamily: "'JetBrains Mono', monospace", fontSize: '15px', padding: '12px 14px', outline: 'none', width: '100%', boxSizing: 'border-box' }}
+                  />
+                </div>
+
+                {/* Date */}
+                <div>
+                  <label style={{ fontFamily: "'Space Mono', monospace", fontSize: '13px', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#aaa', marginBottom: '8px', display: 'block' }}>Date</label>
+                  <input
+                    type="date"
+                    required
+                    value={addForm.report_date}
+                    onChange={e => setAddForm(f => ({ ...f, report_date: e.target.value }))}
+                    style={{ background: '#0a0a0a', border: '1px solid #333', color: '#fff', fontFamily: "'JetBrains Mono', monospace", fontSize: '15px', padding: '12px 14px', outline: 'none', width: '100%', boxSizing: 'border-box' }}
+                  />
+                </div>
+
+                {/* Phase — only for DOR */}
+                {addForm.report_type === 'FTO Daily Observation Report' && (
+                  <div>
+                    <label style={{ fontFamily: "'Space Mono', monospace", fontSize: '13px', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#aaa', marginBottom: '8px', display: 'block' }}>Phase</label>
+                    <select
+                      value={addForm.phase}
+                      onChange={e => setAddForm(f => ({ ...f, phase: e.target.value }))}
+                      style={{ background: '#0a0a0a', border: '1px solid #333', color: '#fff', fontFamily: "'JetBrains Mono', monospace", fontSize: '15px', padding: '12px 14px', outline: 'none', width: '100%', boxSizing: 'border-box' }}
+                    >
+                      <option value="">Select phase...</option>
+                      <option value="Phase 1">Phase 1</option>
+                      <option value="Phase 2">Phase 2</option>
+                      <option value="Phase 3">Phase 3</option>
+                      <option value="Phase 4">Phase 4</option>
+                    </select>
+                  </div>
+                )}
+
+                {/* Notes */}
+                <div>
+                  <label style={{ fontFamily: "'Space Mono', monospace", fontSize: '13px', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#aaa', marginBottom: '8px', display: 'block' }}>Notes</label>
+                  <textarea
+                    value={addForm.notes}
+                    onChange={e => setAddForm(f => ({ ...f, notes: e.target.value }))}
+                    placeholder="Supervisor observations, performance notes, shift details..."
+                    rows={6}
+                    style={{ background: '#0a0a0a', border: '1px solid #333', color: '#fff', fontFamily: "'JetBrains Mono', monospace", fontSize: '15px', lineHeight: 1.7, padding: '12px 14px', outline: 'none', width: '100%', boxSizing: 'border-box', resize: 'vertical' }}
+                  />
+                </div>
+
+                {/* File Upload */}
+                <div>
+                  <label style={{ fontFamily: "'Space Mono', monospace", fontSize: '13px', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#aaa', marginBottom: '8px', display: 'block' }}>Upload File (optional)</label>
+                  <input
+                    type="file"
+                    accept=".txt,.docx,.pdf"
+                    onChange={e => setAddFile(e.target.files?.[0] || null)}
+                    style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '13px', color: '#aaa' }}
+                  />
+                  {addFile && <div style={{ fontSize: '11px', color: '#555', marginTop: '6px' }}>{addFile.name}</div>}
+                </div>
+
+                {addError && (
+                  <div style={{ fontSize: '13px', color: '#e44', padding: '10px 14px', background: '#1a0a0a', border: '0.5px solid #331111' }}>{addError}</div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={addLoading}
+                  style={{
+                    padding: '14px',
+                    background: addLoading ? '#111' : 'transparent',
+                    border: '1px solid #fff',
+                    color: addLoading ? '#555' : '#fff',
+                    fontFamily: "'Space Mono', monospace",
+                    fontSize: '13px',
+                    letterSpacing: '0.15em',
+                    cursor: addLoading ? 'default' : 'pointer',
+                  }}
+                  onMouseEnter={e => { if (!addLoading) e.currentTarget.style.background = '#111' }}
+                  onMouseLeave={e => { if (!addLoading) e.currentTarget.style.background = 'transparent' }}
+                >
+                  {addLoading ? 'Processing...' : 'Process & Add to Database \u2192'}
+                </button>
+              </form>
+            </div>
+          </div>
+        )}
 
         {/* RESPONSIVE STYLES */}
         <style jsx>{`

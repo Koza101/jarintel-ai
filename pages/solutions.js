@@ -3,9 +3,9 @@ import { useRouter } from 'next/router'
 import { useState, useRef } from 'react'
 
 const inputStyle = {
-  background: '#080808',
-  border: '0.5px solid #222',
-  color: '#bbb',
+  background: '#0a0a0a',
+  border: '1px solid #333',
+  color: '#fff',
   fontFamily: "'JetBrains Mono', monospace",
   fontSize: '15px',
   lineHeight: 1.7,
@@ -20,7 +20,7 @@ const labelStyle = {
   fontSize: '13px',
   letterSpacing: '0.22em',
   textTransform: 'uppercase',
-  color: '#888',
+  color: '#aaa',
   marginBottom: '8px',
   display: 'block',
 }
@@ -155,9 +155,9 @@ export default function Solutions() {
                   <span
                     key={label}
                     onClick={() => router.push(href)}
-                    style={{ fontFamily: "'Space Mono', monospace", fontSize: '12px', letterSpacing: '0.18em', textTransform: 'uppercase', color: label === 'Solutions' ? '#fff' : '#888', cursor: 'pointer' }}
+                    style={{ fontFamily: "'Space Mono', monospace", fontSize: '12px', letterSpacing: '0.18em', textTransform: 'uppercase', color: label === 'Solutions' ? '#fff' : '#aaa', cursor: 'pointer' }}
                     onMouseEnter={e => { if (label !== 'Solutions') e.target.style.color = '#fff' }}
-                    onMouseLeave={e => { if (label !== 'Solutions') e.target.style.color = '#888' }}
+                    onMouseLeave={e => { if (label !== 'Solutions') e.target.style.color = '#aaa' }}
                   >
                     {label}
                   </span>
@@ -181,7 +181,7 @@ export default function Solutions() {
                 <span
                   key={label}
                   onClick={() => { setMenuOpen(false); router.push(href) }}
-                  style={{ fontFamily: "'Space Mono', monospace", fontSize: '13px', letterSpacing: '0.18em', textTransform: 'uppercase', color: label === 'Solutions' ? '#fff' : '#888', padding: '16px 20px', cursor: 'pointer', borderBottom: '0.5px solid #111', display: 'block' }}
+                  style={{ fontFamily: "'Space Mono', monospace", fontSize: '13px', letterSpacing: '0.18em', textTransform: 'uppercase', color: label === 'Solutions' ? '#fff' : '#aaa', padding: '16px 20px', cursor: 'pointer', borderBottom: '0.5px solid #111', display: 'block' }}
                 >
                   {label}
                 </span>
@@ -192,14 +192,14 @@ export default function Solutions() {
 
         {/* CONTENT */}
         <div className="mob-pad" style={{ padding: '100px 40px 100px', maxWidth: '680px', margin: '0 auto' }}>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.3em', color: '#888', textTransform: 'uppercase', marginBottom: '10px' }}>// Custom Solutions</div>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '28px', fontWeight: 700, color: '#fff', marginBottom: '10px' }}>Let's Build Something</div>
-          <div className="mob-body" style={{ fontSize: '14px', color: '#666', lineHeight: 1.8, marginBottom: '48px' }}>Tell us what's slowing you down. We'll build an AI solution around it.</div>
+          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '10px', letterSpacing: '0.3em', color: '#666', textTransform: 'uppercase', marginBottom: '10px' }}>// Custom Solutions</div>
+          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '32px', fontWeight: 700, color: '#fff', marginBottom: '10px' }}>Let&#39;s Build Something</div>
+          <div className="mob-body" style={{ fontSize: '15px', color: '#ccc', lineHeight: 1.8, marginBottom: '48px' }}>Tell us what&#39;s slowing you down. We&#39;ll build an AI solution around it.</div>
 
           {submitted ? (
             <div style={{ background: '#080808', border: '0.5px solid #1a1a1a', padding: '40px' }}>
-              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.28em', textTransform: 'uppercase', color: '#888', marginBottom: '16px' }}>// Received</div>
-              <div className="mob-body" style={{ fontSize: '14px', color: '#bbb', lineHeight: 1.9, marginBottom: '28px' }}>
+              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '10px', letterSpacing: '0.28em', textTransform: 'uppercase', color: '#666', marginBottom: '16px' }}>// Received</div>
+              <div className="mob-body" style={{ fontSize: '15px', color: '#ccc', lineHeight: 1.8, marginBottom: '28px' }}>
                 <span style={{ color: '#fff' }}>Received.</span> Expect to hear from us within 24 hours.
               </div>
               <button
@@ -207,7 +207,7 @@ export default function Solutions() {
                 onClick={() => { setSubmitted(false); resetForm() }}
                 style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#888', background: 'transparent', border: '0.5px solid #333', padding: '11px 20px', cursor: 'pointer' }}
                 onMouseEnter={e => { e.target.style.color = '#fff'; e.target.style.borderColor = '#777' }}
-                onMouseLeave={e => { e.target.style.color = '#888'; e.target.style.borderColor = '#333' }}
+                onMouseLeave={e => { e.target.style.color = '#aaa'; e.target.style.borderColor = '#333' }}
               >
                 Submit Another →
               </button>

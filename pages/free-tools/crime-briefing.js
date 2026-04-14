@@ -55,9 +55,9 @@ async function blobToDataUrl(blob) {
 // ── Shared styles (match performance-review) ─────────────────────────────────
 
 const inputStyle = {
-  background: '#080808',
-  border: '0.5px solid #222',
-  color: '#bbb',
+  background: '#0a0a0a',
+  border: '1px solid #333',
+  color: '#fff',
   fontFamily: "'JetBrains Mono', monospace",
   fontSize: '15px',
   lineHeight: 1.7,
@@ -72,7 +72,7 @@ const labelStyle = {
   fontSize: '13px',
   letterSpacing: '0.22em',
   textTransform: 'uppercase',
-  color: '#bbbbbb',
+  color: '#aaa',
   marginBottom: '8px',
   display: 'block',
 }
@@ -82,18 +82,18 @@ const sectionHeadStyle = {
   fontSize: '16px',
   letterSpacing: '0.18em',
   textTransform: 'uppercase',
-  color: '#888',
+  color: '#fff',
   marginBottom: '20px',
 }
 
 const ghostBtn = {
   fontFamily: "'Space Mono', monospace",
-  fontSize: '9px',
+  fontSize: '13px',
   letterSpacing: '0.22em',
   textTransform: 'uppercase',
-  color: '#888',
+  color: '#aaa',
   background: 'transparent',
-  border: '0.5px solid #333',
+  border: '1px solid #333',
   padding: '13px 0',
   cursor: 'pointer',
   width: '100%',
@@ -582,9 +582,9 @@ export default function CrimeBriefing() {
               <div className="mob-nav-links" style={{ display: 'flex', gap: '36px', alignItems: 'center' }}>
                 {['Home', 'Free Tools'].map(item => (
                   <span key={item} onClick={() => router.push(item === 'Home' ? '/' : '/free-tools')}
-                    style={{ fontFamily: "'Space Mono', monospace", fontSize: '12px', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#888', cursor: 'pointer' }}
+                    style={{ fontFamily: "'Space Mono', monospace", fontSize: '12px', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#aaa', cursor: 'pointer' }}
                     onMouseEnter={e => e.target.style.color = '#fff'}
-                    onMouseLeave={e => e.target.style.color = '#888'}
+                    onMouseLeave={e => e.target.style.color = '#aaa'}
                   >{item}</span>
                 ))}
               </div>
@@ -605,7 +605,7 @@ export default function CrimeBriefing() {
               {['Home', 'Free Tools'].map(item => (
                 <span key={item}
                   onClick={() => { setMenuOpen(false); router.push(item === 'Home' ? '/' : '/free-tools') }}
-                  style={{ fontFamily: "'Space Mono', monospace", fontSize: '13px', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#888', padding: '16px 20px', cursor: 'pointer', borderBottom: '0.5px solid #111', display: 'block' }}
+                  style={{ fontFamily: "'Space Mono', monospace", fontSize: '13px', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#aaa', padding: '16px 20px', cursor: 'pointer', borderBottom: '0.5px solid #111', display: 'block' }}
                 >{item}</span>
               ))}
             </div>
@@ -615,13 +615,13 @@ export default function CrimeBriefing() {
         {/* PAGE HEADER */}
         <div className="mob-pad" style={{ padding: '100px 40px 0', maxWidth: '1200px', margin: '0 auto' }}>
           <button onClick={() => router.push('/free-tools')}
-            style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#888', background: 'transparent', border: 'none', cursor: 'pointer', padding: 0, marginBottom: '28px', display: 'block' }}
+            style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#aaa', background: 'transparent', border: 'none', cursor: 'pointer', padding: 0, marginBottom: '28px', display: 'block' }}
             onMouseEnter={e => e.target.style.color = '#fff'}
-            onMouseLeave={e => e.target.style.color = '#888'}
+            onMouseLeave={e => e.target.style.color = '#aaa'}
           >← Free Tools</button>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.3em', color: '#888', textTransform: 'uppercase', marginBottom: '10px' }}>// Law Enforcement · Intelligence</div>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '28px', fontWeight: 700, color: '#fff', marginBottom: '8px' }}>Crime Intelligence Briefing</div>
-          <div style={{ fontSize: '14px', color: '#bbb', letterSpacing: '0.06em', lineHeight: 1.8, marginBottom: '48px', maxWidth: '600px' }}>
+          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.3em', color: '#666', textTransform: 'uppercase', marginBottom: '10px' }}>// Law Enforcement · Intelligence</div>
+          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '32px', fontWeight: 700, color: '#fff', marginBottom: '8px' }}>Crime Intelligence Briefing</div>
+          <div style={{ fontSize: '15px', color: '#ccc', letterSpacing: '0.06em', lineHeight: 1.8, marginBottom: '48px', maxWidth: '600px' }}>
             Upload a CAD or RMS export. AI analyzes patterns and generates an interactive map with geocoded incidents plus a command-ready intelligence briefing.
           </div>
           <div style={{ width: '100%', height: '0.5px', background: '#1a1a1a', marginBottom: '56px' }} />
@@ -924,8 +924,8 @@ export default function CrimeBriefing() {
 
         {/* PRO VERSION */}
         <div style={{ borderTop: '0.5px solid #1a1a1a', padding: '60px 40px', maxWidth: '760px', margin: '0 auto' }}>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.3em', color: '#555', textTransform: 'uppercase', marginBottom: '12px' }}>// Pro Version</div>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '20px', fontWeight: 700, color: '#fff', marginBottom: '32px' }}>Unlock the full Intelligence Platform</div>
+          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.3em', color: '#666', textTransform: 'uppercase', marginBottom: '12px' }}>// Pro Version</div>
+          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '32px', fontWeight: 700, color: '#fff', marginBottom: '32px' }}>Unlock the full Intelligence Platform</div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '1px', background: '#1a1a1a', marginBottom: '32px' }}>
             {[
               'Historical data storage — track trends across months',

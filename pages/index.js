@@ -58,9 +58,9 @@ export default function Home() {
                   <span
                     key={label}
                     onClick={() => router.push(href)}
-                    style={{ fontFamily: "'Space Mono', monospace", fontSize: '12px', letterSpacing: '0.18em', textTransform: 'uppercase', color: label === 'Home' ? '#fff' : '#888', cursor: 'pointer' }}
+                    style={{ fontFamily: "'Space Mono', monospace", fontSize: '12px', letterSpacing: '0.18em', textTransform: 'uppercase', color: label === 'Home' ? '#fff' : '#aaa', cursor: 'pointer' }}
                     onMouseEnter={e => { if (label !== 'Home') e.target.style.color = '#fff' }}
-                    onMouseLeave={e => { if (label !== 'Home') e.target.style.color = '#888' }}
+                    onMouseLeave={e => { if (label !== 'Home') e.target.style.color = '#aaa' }}
                   >
                     {label}
                   </span>
@@ -84,7 +84,7 @@ export default function Home() {
                 <span
                   key={label}
                   onClick={() => { setMenuOpen(false); router.push(href) }}
-                  style={{ fontFamily: "'Space Mono', monospace", fontSize: '13px', letterSpacing: '0.18em', textTransform: 'uppercase', color: label === 'Home' ? '#fff' : '#888', padding: '16px 20px', cursor: 'pointer', borderBottom: '0.5px solid #111', display: 'block' }}
+                  style={{ fontFamily: "'Space Mono', monospace", fontSize: '13px', letterSpacing: '0.18em', textTransform: 'uppercase', color: label === 'Home' ? '#fff' : '#aaa', padding: '16px 20px', cursor: 'pointer', borderBottom: '0.5px solid #111', display: 'block' }}
                 >
                   {label}
                 </span>
@@ -132,10 +132,10 @@ export default function Home() {
             onClick={() => router.push('/free-tools')}
             style={{
               fontFamily: "'Space Mono', monospace",
-              fontSize: '12px',
+              fontSize: '13px',
               letterSpacing: '0.2em',
               textTransform: 'uppercase',
-              color: '#777',
+              color: '#aaa',
               background: 'transparent',
               border: '0.5px solid #2a2a2a',
               padding: '14px 36px',
@@ -150,16 +150,16 @@ export default function Home() {
             Explore Free Tools
           </button>
 
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.25em', color: '#333', textTransform: 'uppercase', margin: '8px 0 0' }}>// Custom AI Deployments</div>
+          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '10px', letterSpacing: '0.25em', color: '#666', textTransform: 'uppercase', margin: '8px 0 0' }}>// Custom AI Deployments</div>
 
           <button
             onClick={() => router.push('/solutions')}
             style={{
               fontFamily: "'Space Mono', monospace",
-              fontSize: '12px',
+              fontSize: '13px',
               letterSpacing: '0.2em',
               textTransform: 'uppercase',
-              color: '#777',
+              color: '#aaa',
               background: 'transparent',
               border: '0.5px solid #2a2a2a',
               padding: '14px 36px',

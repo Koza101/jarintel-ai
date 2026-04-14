@@ -5,9 +5,9 @@ import { useState } from 'react'
 // ── Shared styles ────────────────────────────────────────────────────────────
 
 const inputStyle = {
-  background: '#080808',
-  border: '0.5px solid #222',
-  color: '#bbb',
+  background: '#0a0a0a',
+  border: '1px solid #333',
+  color: '#fff',
   fontFamily: "'JetBrains Mono', monospace",
   fontSize: '15px',
   lineHeight: 1.7,
@@ -22,7 +22,7 @@ const labelStyle = {
   fontSize: '13px',
   letterSpacing: '0.22em',
   textTransform: 'uppercase',
-  color: '#888',
+  color: '#aaa',
   marginBottom: '8px',
   display: 'block',
 }
@@ -381,9 +381,9 @@ export default function FtoDebrief() {
                 {['Home', 'Free Tools'].map(item => (
                   <span key={item}
                     onClick={() => router.push(item === 'Home' ? '/' : '/free-tools')}
-                    style={{ fontFamily: "'Space Mono', monospace", fontSize: '12px', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#888', cursor: 'pointer' }}
+                    style={{ fontFamily: "'Space Mono', monospace", fontSize: '12px', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#aaa', cursor: 'pointer' }}
                     onMouseEnter={e => e.target.style.color = '#fff'}
-                    onMouseLeave={e => e.target.style.color = '#888'}
+                    onMouseLeave={e => e.target.style.color = '#aaa'}
                   >{item}</span>
                 ))}
               </div>
@@ -404,7 +404,7 @@ export default function FtoDebrief() {
               {['Home', 'Free Tools'].map(item => (
                 <span key={item}
                   onClick={() => { setMenuOpen(false); router.push(item === 'Home' ? '/' : '/free-tools') }}
-                  style={{ fontFamily: "'Space Mono', monospace", fontSize: '13px', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#888', padding: '16px 20px', cursor: 'pointer', borderBottom: '0.5px solid #111', display: 'block' }}
+                  style={{ fontFamily: "'Space Mono', monospace", fontSize: '13px', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#aaa', padding: '16px 20px', cursor: 'pointer', borderBottom: '0.5px solid #111', display: 'block' }}
                 >{item}</span>
               ))}
             </div>
@@ -414,13 +414,13 @@ export default function FtoDebrief() {
         {/* PAGE HEADER */}
         <div className="mob-pad" style={{ padding: '100px 40px 0', maxWidth: '960px', margin: '0 auto' }}>
           <button onClick={() => router.push('/free-tools')}
-            style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#888', background: 'transparent', border: 'none', cursor: 'pointer', padding: 0, marginBottom: '28px', display: 'block' }}
+            style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#aaa', background: 'transparent', border: 'none', cursor: 'pointer', padding: 0, marginBottom: '28px', display: 'block' }}
             onMouseEnter={e => e.target.style.color = '#fff'}
-            onMouseLeave={e => e.target.style.color = '#888'}
+            onMouseLeave={e => e.target.style.color = '#aaa'}
           >← Free Tools</button>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.3em', color: '#888', textTransform: 'uppercase', marginBottom: '10px' }}>// FTO Debrief Assistant</div>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '28px', fontWeight: 700, color: '#fff', marginBottom: '8px' }}>Daily Observation Report Generator</div>
-          <div style={{ fontSize: '14px', color: '#bbb', letterSpacing: '0.06em', lineHeight: 1.8, marginBottom: '48px', maxWidth: '560px' }}>
+          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.3em', color: '#666', textTransform: 'uppercase', marginBottom: '10px' }}>// FTO Debrief Assistant</div>
+          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '32px', fontWeight: 700, color: '#fff', marginBottom: '8px' }}>Daily Observation Report Generator</div>
+          <div style={{ fontSize: '15px', color: '#ccc', letterSpacing: '0.06em', lineHeight: 1.8, marginBottom: '48px', maxWidth: '560px' }}>
             Turn your end-of-shift debrief into a completed DOR in minutes.
           </div>
           <div style={{ width: '100%', height: '0.5px', background: '#1a1a1a', marginBottom: '56px' }} />
@@ -644,8 +644,8 @@ export default function FtoDebrief() {
 
           {/* PRO VERSION */}
           <div style={{ borderTop: '0.5px solid #1a1a1a', marginTop: '80px', paddingTop: '60px' }}>
-            <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.3em', color: '#555', textTransform: 'uppercase', marginBottom: '12px' }}>// Pro Version</div>
-            <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '20px', fontWeight: 700, color: '#fff', marginBottom: '32px' }}>Unlock the full FTO Platform</div>
+            <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.3em', color: '#666', textTransform: 'uppercase', marginBottom: '12px' }}>// Pro Version</div>
+            <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '32px', fontWeight: 700, color: '#fff', marginBottom: '32px' }}>Unlock the full FTO Platform</div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '1px', background: '#1a1a1a', marginBottom: '32px' }}>
               {[
                 'Voice conversational debrief — speak naturally, AI asks follow-up questions',
