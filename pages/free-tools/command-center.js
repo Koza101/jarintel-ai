@@ -421,19 +421,24 @@ export default function CommandCenter() {
 
   async function handleFileUpload(file) {
     if (!file) return
+    const ext = file.name.split('.').pop().toLowerCase()
     const isImage = file.type.startsWith('image/')
-    let content
+    const isPdf = ext === 'pdf'
+    const isText = ['txt', 'csv'].includes(ext)
+    let content, fileType
 
     try {
-      if (isImage) {
-        // Read as base64 for images
+      if (isImage || isPdf) {
+        // Read as base64 for images and PDFs
         const buffer = await file.arrayBuffer()
         const bytes = new Uint8Array(buffer)
         let binary = ''
         for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i])
         content = btoa(binary)
+        fileType = isPdf ? 'pdf' : 'image'
       } else {
         content = await file.text()
+        fileType = 'text'
       }
     } catch {
       setMessages(prev => [...prev, { role: 'assistant', text: 'Error: Could not read the uploaded file.' }])
@@ -452,15 +457,21 @@ export default function CommandCenter() {
           message: userMsg,
           fileContent: content,
           fileName: file.name,
+          fileType,
+          fileMimeType: file.type || (isPdf ? 'application/pdf' : 'text/plain'),
         }),
       })
       if (res.ok) {
         const data = await res.json()
         setMessages(prev => [...prev, { role: 'assistant', text: data.response }])
+        processAssistantResponse(data.response)
       } else {
-        setMessages(prev => [...prev, { role: 'assistant', text: 'Error: Failed to process file.' }])
+        const errData = await res.json().catch(() => ({}))
+        console.error('File upload API error:', errData)
+        setMessages(prev => [...prev, { role: 'assistant', text: `Error: ${errData.error || 'Failed to process file.'}` }])
       }
-    } catch {
+    } catch (err) {
+      console.error('File upload network error:', err)
       setMessages(prev => [...prev, { role: 'assistant', text: 'Error: Network failure.' }])
     }
     setChatLoading(false)
