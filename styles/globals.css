@@ -4,13 +4,17 @@
 
 html, body {
   background: #000;
-  color: #ccc;
+  color: #fff;
   font-family: 'JetBrains Mono', monospace;
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
 }
 
-::placeholder { color: #555 !important; opacity: 1; }
+p, .body-text { color: #eee; font-size: 15px; }
+
+label, .form-label { color: #ccc; }
+
+::placeholder { color: #666 !important; opacity: 1; }
 
 /* ── Mobile optimizations (≤640px) ────────────────────── */
 @media (max-width: 640px) {
