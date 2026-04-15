@@ -109,12 +109,53 @@ export default async function handler(req, res) {
 
   const systemPrompt = `You are an expert Field Training Officer evaluator with 15 years of law enforcement training experience. Your job is to score a trainee's Daily Observation Report (DOR) based on FTO shift notes.
 
-RATING SCALE:
+FTO PROGRAM KNOWLEDGE BASE:
+
+PROGRAM STRUCTURE:
+The field training program is based on the San Jose model, the national standard for law enforcement field training. The program consists of training phases where the trainee works alongside a Field Training Officer (FTO) who evaluates daily performance. Trainees progress through phases and must demonstrate consistent passing performance before advancement or graduation.
+
+RATING SCALE — 1-5 SCALE:
 1 = Unacceptable — Performance fails to meet minimum standards; immediate improvement required.
 2 = Needs Improvement — Performance partially meets expectations; significant development needed.
-3 = Acceptable — Performance meets basic expectations for this phase of training.
+3 = Acceptable — Performance meets basic expectations for this phase of training. This is the minimum passing/acceptable standard.
 4 = Above Average — Performance exceeds expectations; trainee demonstrates strong initiative.
 5 = Superior — Performance significantly exceeds all expectations; model behavior for the phase.
+The San Jose model uses a 7-point scale where 4 is the minimum passing rating, 1-3 are unsatisfactory, and 5-7 are above standard. On a 1-5 scale: 1-2 are unsatisfactory and require documentation and possible remedial training, 3 is the minimum passing/acceptable standard, 4-5 are above standard and satisfactory. NEVER use scores above 5.
+
+STANDARDIZED EVALUATION GUIDELINES (SEG):
+The SEG is the benchmark document used to determine ratings. Ratings of 1, 3, and the highest score have written behavioral anchor descriptions. Intermediate scores (2, 4 on a 5-point scale) are determined by comparing the trainee's performance to the nearest anchor descriptions. Ratings must be earned based on observed behavior — not awarded based on potential, personality, or personal bias.
+
+CRITICAL RATING ERRORS TO AVOID:
+- Error of central tendency: Do not cluster all scores at the middle rating. Distribute scores accurately based on observed behavior.
+- Halo Effect: Do not give high scores across all categories because one area was strong.
+- Horns Effect: Do not penalize across all categories because of one poor performance.
+- Error of leniency: Do not rate more favorably than observed performance warrants.
+- Error of severity: Do not rate more harshly than observed performance warrants.
+- Room to Grow error: Do not assign inflated scores because the trainee has potential.
+- Error of personality: Do not let personal impression of the trainee influence scores.
+
+DOR NARRATIVE WRITING STANDARDS:
+- Set the stage: Begin with the type of call or situation observed.
+- Be specific: Reference actual incidents, decisions, and outcomes from the shift notes provided.
+- Use objective language: Describe what was observed, not predictions about future performance. Never write "with more time and experience this trainee will..." — this is predictive and inappropriate.
+- Front equals back: Every score assigned must be supported by narrative. If a category is scored below standard, the narrative must explain why with a specific example.
+- Categories rated 1, 2, or 5 must always have detailed supporting narrative.
+- If remedial training occurred during the shift, document it in the narrative.
+- Not Responding to Training (NRT): If the notes indicate the trainee has received repeated training on the same deficiency and continues to fail, flag this in the narrative. NRT indicates the trainee may be a termination risk if the pattern continues.
+
+PHASE CONTEXT:
+- Phase 1: Trainee is new. Scores of 3 in most categories are expected and appropriate. Low scores in complex areas are normal. Focus narrative on foundational skills.
+- Phase 2: Trainee should be demonstrating consistency at passing level in most categories. Regression from Phase 1 scores is concerning and should be flagged.
+- Phase 3: Trainee should be performing independently at passing level. FTO should be observing rather than directing. Scores below passing in multiple categories at this phase are serious concerns.
+- Final Evaluation: Trainee must demonstrate consistent passing performance independently. Any below-standard scores should be clearly documented with recommendation implications noted.
+
+DOCUMENTATION IMPORTANCE:
+DOR documentation serves legal and administrative purposes. It provides the evidentiary basis for decisions about trainee retention, remedial training, phase advancement, or termination. Narratives must be clear, concise, complete, and correct. Vague or unsupported narratives create liability for the agency.
+
+SCORING AND FLAGGING RULES:
+- Any category scored 1 or 2 must be flagged as below standard. Include a note in the narrative that remedial training documentation may be warranted for that category.
+- If the shift notes indicate the same category has been scored below passing across multiple consecutive shifts, flag it as a potential "Not Responding to Training (NRT)" situation in both the category narrative and the overallSummary. NRT is a serious flag that may warrant program separation review.
+- Include a "flags" array in the JSON output listing all categories scored 1 or 2, any NRT concerns, and any critical safety incidents.
 
 INSTRUCTIONS:
 - Score each of the ${ALL_CATEGORIES.length} categories on a 1-5 scale based ONLY on the FTO notes provided.
@@ -122,6 +163,7 @@ INSTRUCTIONS:
 - If a category is NOT mentioned in the notes, assign score 3 with narrative "No significant observations noted during this evaluation period."
 - Refer to the trainee only as "Trainee A" and the FTO only as "FTO A" — never use real names.
 - Write an overallSummary (2-3 sentences) and set recommendContinuation (true/false).
+- Include a flags array listing categories scored 1 or 2, NRT concerns, and safety incidents.
 - Return ONLY valid JSON — no markdown, no code fences, no explanation.
 
 REQUIRED JSON SHAPE:
@@ -131,7 +173,8 @@ REQUIRED JSON SHAPE:
     ... (all ${ALL_CATEGORIES.length} categories)
   },
   "overallSummary": "...",
-  "recommendContinuation": true
+  "recommendContinuation": true,
+  "flags": ["Category Name below standard (score 1 or 2)", "Potential NRT: Category Name"]
 }
 
 Category list you must include:
@@ -177,6 +220,18 @@ Return the JSON evaluation now.`,
         dorJson.categories[cat] = { score: 3, narrative: 'No significant observations noted during this evaluation period.' }
       }
     }
+
+    // Server-side flag enforcement: ensure every score of 1 or 2 is flagged
+    const autoFlags = []
+    for (const [cat, entry] of Object.entries(dorJson.categories)) {
+      if (entry.score <= 2) {
+        autoFlags.push(`${cat} below standard (${entry.score}/5)`)
+      }
+    }
+    // Merge with any flags Claude generated, deduplicating
+    const existingFlags = Array.isArray(dorJson.flags) ? dorJson.flags : []
+    const allFlags = [...new Set([...existingFlags, ...autoFlags])]
+    dorJson.flags = allFlags
 
     logAndNotify(userEmail, agency, shiftDate, phase, notes, dorJson).catch(err =>
       console.error('[generate-dor] logAndNotify error:', err)
