@@ -824,7 +824,7 @@ export default function CommandCenter() {
             <div style={{ padding: '14px 28px', borderTop: '0.5px solid #1a1a1a' }}>
               {pendingFile ? (
                 <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: '#aa7700', letterSpacing: '0.05em', marginBottom: '8px', lineHeight: 1.5, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span>\u{1F4CE} {pendingFile.name} ({formatFileSize(pendingFile.size)})</span>
+                  <span>{'\u{1F4CE}'} {pendingFile.name} ({formatFileSize(pendingFile.size)})</span>
                   <span style={{ color: '#888' }}>Processing...</span>
                 </div>
               ) : (
