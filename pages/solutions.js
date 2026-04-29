@@ -192,13 +192,13 @@ export default function Solutions() {
 
         {/* CONTENT */}
         <div className="mob-pad" style={{ padding: '100px 40px 100px', maxWidth: '680px', margin: '0 auto' }}>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '10px', letterSpacing: '0.3em', color: '#666', textTransform: 'uppercase', marginBottom: '10px' }}>// Custom Solutions</div>
+          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '10px', letterSpacing: '0.3em', color: '#777', textTransform: 'uppercase', marginBottom: '10px' }}>// Custom Solutions</div>
           <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '32px', fontWeight: 700, color: '#fff', marginBottom: '10px' }}>Let&#39;s Build Something</div>
           <div className="mob-body" style={{ fontSize: '15px', color: '#ccc', lineHeight: 1.8, marginBottom: '48px' }}>Tell us what&#39;s slowing you down. We&#39;ll build an AI solution around it.</div>
 
           {submitted ? (
             <div style={{ background: '#080808', border: '0.5px solid #1a1a1a', padding: '40px' }}>
-              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '10px', letterSpacing: '0.28em', textTransform: 'uppercase', color: '#666', marginBottom: '16px' }}>// Received</div>
+              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '10px', letterSpacing: '0.28em', textTransform: 'uppercase', color: '#777', marginBottom: '16px' }}>// Received</div>
               <div className="mob-body" style={{ fontSize: '15px', color: '#ccc', lineHeight: 1.8, marginBottom: '28px' }}>
                 <span style={{ color: '#fff' }}>Received.</span> Expect to hear from us within 24 hours.
               </div>
@@ -267,7 +267,7 @@ export default function Solutions() {
                   style={{ border: '0.5px solid #222', background: '#080808', padding: '14px', display: 'flex', alignItems: 'center', gap: '14px', cursor: 'pointer' }}
                   onClick={() => fileRef.current?.click()}
                 >
-                  <span style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.2em', textTransform: 'uppercase', color: '#555', flexShrink: 0 }}>Choose file</span>
+                  <span style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.2em', textTransform: 'uppercase', color: '#aaa', flexShrink: 0 }}>Choose file</span>
                   <span style={{ fontSize: '13px', color: file ? '#bbb' : '#333', lineHeight: 1.4, wordBreak: 'break-all' }}>
                     {file ? file.name : 'No file selected — images, PDF, Word, Excel, max 5 MB'}
                   </span>

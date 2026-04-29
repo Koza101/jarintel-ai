@@ -29,7 +29,7 @@ const thStyle = {
   fontSize: '12px',
   letterSpacing: '0.18em',
   textTransform: 'uppercase',
-  color: '#666',
+  color: '#777',
   textAlign: 'left',
   padding: '10px 16px',
   borderBottom: '0.5px solid #222',
@@ -195,7 +195,7 @@ export default function Admin() {
               <g transform="matrix(1,0,0,1,178.929888,1.48917)" style={{fill:'#fff',stroke:'#fff',strokeWidth:'0.42px'}}><path d="M86,80L86,90L97,90L97,88L89,88L89,86L97,86L97,84L89,84L89,82L97,82L97,80L86,80"/></g>
             </svg>
           </div>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#444' }}>
+          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#888' }}>
             // Admin
           </div>
           </div>
@@ -317,7 +317,7 @@ export default function Admin() {
             )}
 
             {profiles.length === 0 && !loadingProfiles && (
-              <div style={{ fontSize: '14px', color: '#444', lineHeight: 1.8 }}>No access requests yet.</div>
+              <div style={{ fontSize: '14px', color: '#888', lineHeight: 1.8 }}>No access requests yet.</div>
             )}
 
             {/* ── USAGE SUMMARY ──────────────────────────────────────────── */}
@@ -334,12 +334,12 @@ export default function Admin() {
               {/* Tool totals */}
               <div style={{ display: 'flex', gap: '1px', background: '#1a1a1a', marginBottom: '32px', flexWrap: 'wrap' }}>
                 <div style={{ background: '#000', padding: '20px 28px', minWidth: '160px' }}>
-                  <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#666', marginBottom: '8px' }}>Total Generations</div>
+                  <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#777', marginBottom: '8px' }}>Total Generations</div>
                   <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '28px', fontWeight: 700, color: '#fff' }}>{totalGenerations}</div>
                 </div>
                 {Object.entries(toolTotals).map(([tool, count]) => (
                   <div key={tool} style={{ background: '#000', padding: '20px 28px', minWidth: '160px' }}>
-                    <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#666', marginBottom: '8px' }}>{tool}</div>
+                    <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#777', marginBottom: '8px' }}>{tool}</div>
                     <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '28px', fontWeight: 700, color: '#fff' }}>{count}</div>
                   </div>
                 ))}
@@ -372,7 +372,7 @@ export default function Admin() {
                           {Object.keys(toolTotals).map(tool => (
                             <td key={tool} style={{ ...tdStyle, color: '#888' }}>{u.by_tool[tool] ?? 0}</td>
                           ))}
-                          <td style={{ ...tdStyle, color: '#666', fontSize: '12px' }}>
+                          <td style={{ ...tdStyle, color: '#aaa', fontSize: '12px' }}>
                             {u.last_active
                               ? new Date(u.last_active).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
                               : '—'}
@@ -385,7 +385,7 @@ export default function Admin() {
               )}
 
               {!loadingUsage && usageUsers.length === 0 && (
-                <div style={{ fontSize: '14px', color: '#444' }}>No usage data yet.</div>
+                <div style={{ fontSize: '14px', color: '#888' }}>No usage data yet.</div>
               )}
             </div>
 
@@ -396,7 +396,7 @@ export default function Admin() {
                   // Generated Reports
                 </div>
                 {loadingReports && (
-                  <span style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: '#444', letterSpacing: '0.12em', textTransform: 'uppercase' }}>Loading...</span>
+                  <span style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: '#888', letterSpacing: '0.12em', textTransform: 'uppercase' }}>Loading...</span>
                 )}
               </div>
 
@@ -421,14 +421,14 @@ export default function Admin() {
                             onMouseEnter={e => e.currentTarget.style.background = '#0a0a0a'}
                             onMouseLeave={e => e.currentTarget.style.background = '#000'}
                           >
-                            <td style={{ ...tdStyle, color: '#666', fontSize: '12px', whiteSpace: 'nowrap' }}>
+                            <td style={{ ...tdStyle, color: '#aaa', fontSize: '12px', whiteSpace: 'nowrap' }}>
                               {new Date(r.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                             </td>
                             <td style={{ ...tdStyle, fontSize: '12px' }}>{r.email}</td>
                             <td style={{ ...tdStyle, color: r.agency !== '—' ? '#bbb' : '#444' }}>{r.agency}</td>
                             <td style={{ ...tdStyle, fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.1em', textTransform: 'uppercase', color: '#888' }}>{r.tool}</td>
                             <td style={{ ...tdStyle, color: r.jurisdiction ? '#bbb' : '#444' }}>{r.jurisdiction || '—'}</td>
-                            <td style={{ ...tdStyle, color: '#555', fontSize: '12px', maxWidth: '320px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.preview}</td>
+                            <td style={{ ...tdStyle, color: '#aaa', fontSize: '12px', maxWidth: '320px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.preview}</td>
                             <td style={tdStyle}>
                               <button
                                 onClick={() => setExpandedReport(expandedReport === r.id ? null : r.id)}
@@ -466,7 +466,7 @@ export default function Admin() {
               )}
 
               {!loadingReports && reports.length === 0 && (
-                <div style={{ fontSize: '14px', color: '#444' }}>No reports saved yet.</div>
+                <div style={{ fontSize: '14px', color: '#888' }}>No reports saved yet.</div>
               )}
             </div>
 
@@ -507,14 +507,14 @@ function ProfileTable({ rows, approving, approveErrors, onApprove, usageByEmail 
                 <td style={{ ...tdStyle, color: p.agency ? '#bbb' : '#444' }}>{p.agency || '—'}</td>
                 <td style={{ ...tdStyle, color: p.role ? '#bbb' : '#444' }}>{p.role || '—'}</td>
                 <td style={tdStyle}>
-                  <span style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.12em', textTransform: 'uppercase', color: p.approved ? '#2a6a2a' : '#666' }}>
+                  <span style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.12em', textTransform: 'uppercase', color: p.approved ? '#2a6a2a' : '#aaa' }}>
                     {p.approved ? 'Approved' : 'Pending'}
                   </span>
                 </td>
-                <td style={{ ...tdStyle, color: '#666', fontSize: '12px' }}>
+                <td style={{ ...tdStyle, color: '#aaa', fontSize: '12px' }}>
                   {new Date(p.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                 </td>
-                <td style={{ ...tdStyle, fontFamily: "'Space Mono', monospace", color: u ? '#fff' : '#444', fontWeight: u ? 700 : 400 }}>
+                <td style={{ ...tdStyle, fontFamily: "'Space Mono', monospace", color: u ? '#fff' : '#888', fontWeight: u ? 700 : 400 }}>
                   {u ? u.total : '0'}
                 </td>
                 <td style={tdStyle}>
@@ -523,9 +523,9 @@ function ProfileTable({ rows, approving, approveErrors, onApprove, usageByEmail 
                       <button
                         onClick={() => onApprove(p.email)}
                         disabled={approving.has(p.email)}
-                        style={{ fontFamily: "'Space Mono', monospace", fontSize: '8px', letterSpacing: '0.18em', textTransform: 'uppercase', color: approving.has(p.email) ? '#444' : '#888', background: 'transparent', border: '0.5px solid #333', padding: '6px 14px', cursor: approving.has(p.email) ? 'default' : 'pointer', whiteSpace: 'nowrap' }}
+                        style={{ fontFamily: "'Space Mono', monospace", fontSize: '8px', letterSpacing: '0.18em', textTransform: 'uppercase', color: approving.has(p.email) ? '#888' : '#888', background: 'transparent', border: '0.5px solid #333', padding: '6px 14px', cursor: approving.has(p.email) ? 'default' : 'pointer', whiteSpace: 'nowrap' }}
                         onMouseEnter={e => { if (!approving.has(p.email)) { e.target.style.color = '#fff'; e.target.style.borderColor = '#666' } }}
-                        onMouseLeave={e => { e.target.style.color = approving.has(p.email) ? '#444' : '#888'; e.target.style.borderColor = '#333' }}
+                        onMouseLeave={e => { e.target.style.color = approving.has(p.email) ? '#888' : '#888'; e.target.style.borderColor = '#333' }}
                       >
                         {approving.has(p.email) ? 'Approving...' : 'Approve →'}
                       </button>

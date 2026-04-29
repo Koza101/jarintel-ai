@@ -222,8 +222,8 @@ const CrimeMap = dynamic(
                 <div class="jar-popup-inner">
                   <div style="font-family:'Space Mono',monospace;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:${color};margin-bottom:6px">${escapeHtml(inc.type || inc.category)}</div>
                   <div style="color:#bbb">${escapeHtml(inc.address)}</div>
-                  ${(inc.date || inc.time) ? `<div style="color:#666;font-size:10px;margin-top:4px">${escapeHtml(inc.date || '')}${inc.date && inc.time ? ' · ' : ''}${escapeHtml(inc.time || '')}</div>` : ''}
-                  ${inc.description ? `<div style="color:#555;font-size:10px;margin-top:6px;border-top:0.5px solid #1a1a1a;padding-top:6px">${escapeHtml(inc.description.slice(0, 140))}${inc.description.length > 140 ? '…' : ''}</div>` : ''}
+                  ${(inc.date || inc.time) ? `<div style="color:#777;font-size:10px;margin-top:4px">${escapeHtml(inc.date || '')}${inc.date && inc.time ? ' · ' : ''}${escapeHtml(inc.time || '')}</div>` : ''}
+                  ${inc.description ? `<div style="color:#aaa;font-size:10px;margin-top:6px;border-top:0.5px solid #1a1a1a;padding-top:6px">${escapeHtml(inc.description.slice(0, 140))}${inc.description.length > 140 ? '…' : ''}</div>` : ''}
                 </div>
               `)
 
@@ -281,12 +281,12 @@ const CrimeMap = dynamic(
           {/* Controls */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', padding: '12px 0', flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontFamily: "'Space Mono', monospace", fontSize: '8px', letterSpacing: '0.2em', textTransform: 'uppercase', color: '#555' }}>Heatmap</span>
+              <span style={{ fontFamily: "'Space Mono', monospace", fontSize: '8px', letterSpacing: '0.2em', textTransform: 'uppercase', color: '#aaa' }}>Heatmap</span>
               <button
                 onClick={() => setShowHeatmap(v => !v)}
                 style={{
                   fontFamily: "'Space Mono', monospace", fontSize: '8px', letterSpacing: '0.15em', textTransform: 'uppercase',
-                  color: showHeatmap ? '#fff' : '#555', background: 'transparent',
+                  color: showHeatmap ? '#fff' : '#aaa', background: 'transparent',
                   border: `0.5px solid ${showHeatmap ? '#555' : '#222'}`,
                   padding: '5px 12px', cursor: 'pointer',
                 }}
@@ -294,7 +294,7 @@ const CrimeMap = dynamic(
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1, minWidth: '220px', maxWidth: '400px' }}>
-              <span style={{ fontFamily: "'Space Mono', monospace", fontSize: '8px', color: '#555', letterSpacing: '0.15em', whiteSpace: 'nowrap' }}>
+              <span style={{ fontFamily: "'Space Mono', monospace", fontSize: '8px', color: '#aaa', letterSpacing: '0.15em', whiteSpace: 'nowrap' }}>
                 {fmtHour(minHour)} – {fmtHour(maxHour)}
               </span>
               <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '4px' }}>
@@ -305,7 +305,7 @@ const CrimeMap = dynamic(
                   onChange={e => setMaxHour(Math.max(Number(e.target.value), minHour + 1))}
                   style={{ width: '100%', accentColor: '#888' }} />
               </div>
-              <span style={{ fontFamily: "'Space Mono', monospace", fontSize: '8px', color: '#444', letterSpacing: '0.1em', whiteSpace: 'nowrap' }}>
+              <span style={{ fontFamily: "'Space Mono', monospace", fontSize: '8px', color: '#888', letterSpacing: '0.1em', whiteSpace: 'nowrap' }}>
                 {shownCount} shown
               </span>
             </div>
@@ -319,7 +319,7 @@ const CrimeMap = dynamic(
             {Object.entries(CRIME_LABELS).map(([cat, label]) => (
               <div key={cat} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: CRIME_COLORS[cat], flexShrink: 0 }} />
-                <span style={{ fontFamily: "'Space Mono', monospace", fontSize: '8px', color: '#555', letterSpacing: '0.1em' }}>{label}</span>
+                <span style={{ fontFamily: "'Space Mono', monospace", fontSize: '8px', color: '#aaa', letterSpacing: '0.1em' }}>{label}</span>
               </div>
             ))}
           </div>
@@ -332,7 +332,7 @@ const CrimeMap = dynamic(
     ssr: false,
     loading: () => (
       <div style={{ width: '100%', height: '600px', background: '#080808', border: '0.5px solid #1a1a1a', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <span style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: '#444', letterSpacing: '0.2em', textTransform: 'uppercase' }}>Loading map...</span>
+        <span style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: '#888', letterSpacing: '0.2em', textTransform: 'uppercase' }}>Loading map...</span>
       </div>
     ),
   }
@@ -619,7 +619,7 @@ export default function CrimeBriefing() {
             onMouseEnter={e => e.target.style.color = '#fff'}
             onMouseLeave={e => e.target.style.color = '#aaa'}
           >← Free Tools</button>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.3em', color: '#666', textTransform: 'uppercase', marginBottom: '10px' }}>// Law Enforcement · Intelligence</div>
+          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.3em', color: '#777', textTransform: 'uppercase', marginBottom: '10px' }}>// Law Enforcement · Intelligence</div>
           <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '32px', fontWeight: 700, color: '#fff', marginBottom: '8px' }}>Crime Intelligence Briefing</div>
           <div style={{ fontSize: '15px', color: '#ccc', letterSpacing: '0.06em', lineHeight: 1.8, marginBottom: '48px', maxWidth: '600px' }}>
             Upload a CAD or RMS export. AI analyzes patterns and generates an interactive map with geocoded incidents plus a command-ready intelligence briefing.
@@ -783,9 +783,9 @@ export default function CrimeBriefing() {
                     >Download PDF</button>
                     <button
                       onClick={() => { setOutput(null); setCsvContent(''); setCsvFileName(''); setApiError('') }}
-                      style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#555', background: 'transparent', border: '0.5px solid #222', padding: '8px 16px', cursor: 'pointer' }}
-                      onMouseEnter={e => { e.target.style.color = '#888'; e.target.style.borderColor = '#333' }}
-                      onMouseLeave={e => { e.target.style.color = '#555'; e.target.style.borderColor = '#222' }}
+                      style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#aaa', background: 'transparent', border: '0.5px solid #222', padding: '8px 16px', cursor: 'pointer' }}
+                      onMouseEnter={e => { e.target.style.color = '#fff'; e.target.style.borderColor = '#333' }}
+                      onMouseLeave={e => { e.target.style.color = '#aaa'; e.target.style.borderColor = '#222' }}
                     >Clear & Start Over</button>
                   </div>
                 </div>
@@ -924,7 +924,7 @@ export default function CrimeBriefing() {
 
         {/* PRO VERSION */}
         <div style={{ borderTop: '0.5px solid #1a1a1a', padding: '60px 40px', maxWidth: '760px', margin: '0 auto' }}>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.3em', color: '#666', textTransform: 'uppercase', marginBottom: '12px' }}>// Pro Version</div>
+          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.3em', color: '#777', textTransform: 'uppercase', marginBottom: '12px' }}>// Pro Version</div>
           <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '32px', fontWeight: 700, color: '#fff', marginBottom: '32px' }}>Unlock the full Intelligence Platform</div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '1px', background: '#1a1a1a', marginBottom: '32px' }}>
             {[
@@ -934,8 +934,8 @@ export default function CrimeBriefing() {
               'Custom patrol zone mapping — overlay your beat boundaries',
             ].map((feature, i) => (
               <div key={i} style={{ background: '#000', padding: '20px 24px', display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-                <span style={{ color: '#444', fontSize: '14px', lineHeight: 1, marginTop: '2px', flexShrink: 0 }}>→</span>
-                <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '13px', color: '#555', lineHeight: 1.6 }}>{feature}</span>
+                <span style={{ color: '#888', fontSize: '14px', lineHeight: 1, marginTop: '2px', flexShrink: 0 }}>→</span>
+                <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '13px', color: '#aaa', lineHeight: 1.6 }}>{feature}</span>
               </div>
             ))}
           </div>
@@ -950,15 +950,15 @@ export default function CrimeBriefing() {
         {/* FOOTER */}
         <div style={{ borderTop: '0.5px solid #111', padding: '24px 40px', textAlign: 'center' }}>
           <span onClick={() => router.push('/terms')}
-            style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: '#333', letterSpacing: '0.12em', textTransform: 'uppercase', cursor: 'pointer' }}
-            onMouseEnter={e => e.target.style.color = '#666'}
-            onMouseLeave={e => e.target.style.color = '#333'}
+            style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: '#888', letterSpacing: '0.12em', textTransform: 'uppercase', cursor: 'pointer' }}
+            onMouseEnter={e => e.target.style.color = '#bbb'}
+            onMouseLeave={e => e.target.style.color = '#888'}
           >Terms of Service</span>
-          <span style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: '#222', margin: '0 12px' }}>·</span>
+          <span style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: '#666', margin: '0 12px' }}>·</span>
           <span onClick={() => router.push('/privacy')}
-            style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: '#333', letterSpacing: '0.12em', textTransform: 'uppercase', cursor: 'pointer' }}
-            onMouseEnter={e => e.target.style.color = '#666'}
-            onMouseLeave={e => e.target.style.color = '#333'}
+            style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: '#888', letterSpacing: '0.12em', textTransform: 'uppercase', cursor: 'pointer' }}
+            onMouseEnter={e => e.target.style.color = '#bbb'}
+            onMouseLeave={e => e.target.style.color = '#888'}
           >Privacy Policy</span>
         </div>
 

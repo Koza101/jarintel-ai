@@ -160,18 +160,18 @@ export default function Privacy() {
 
           {/* Page header */}
           <div style={{ borderBottom: '0.5px solid #1a1a1a', paddingBottom: '40px', marginBottom: '60px' }}>
-            <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.28em', textTransform: 'uppercase', color: '#444', marginBottom: '16px' }}>
+            <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.28em', textTransform: 'uppercase', color: '#888', marginBottom: '16px' }}>
               Legal
             </div>
             <h1 style={{ fontFamily: "'Space Mono', monospace", fontSize: '22px', fontWeight: 700, color: '#fff', margin: 0, letterSpacing: '0.04em' }}>
               Privacy Policy
             </h1>
-            <div style={{ marginTop: '12px', fontFamily: "'JetBrains Mono', monospace", fontSize: '11px', color: '#444' }}>
+            <div style={{ marginTop: '12px', fontFamily: "'JetBrains Mono', monospace", fontSize: '11px', color: '#888' }}>
               Last updated: April 2025 · Effective for all JAR Intelligence services
             </div>
             {/* Anonymization callout */}
             <div style={{ marginTop: '28px', background: '#080808', border: '0.5px solid #1a1a1a', borderLeft: '2px solid #333', padding: '16px 20px' }}>
-              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.2em', textTransform: 'uppercase', color: '#555', marginBottom: '8px' }}>
+              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.2em', textTransform: 'uppercase', color: '#aaa', marginBottom: '8px' }}>
                 Core Privacy Guarantee
               </div>
               <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '12px', color: '#bbb', lineHeight: 1.8, margin: 0 }}>
@@ -184,7 +184,7 @@ export default function Privacy() {
           {SECTIONS.map((section, idx) => (
             <div key={section.id} style={{ marginBottom: '52px' }}>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: '16px', marginBottom: '20px' }}>
-                <span style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: '#333', letterSpacing: '0.1em', minWidth: '20px' }}>
+                <span style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: '#888', letterSpacing: '0.1em', minWidth: '20px' }}>
                   {String(idx + 1).padStart(2, '0')}
                 </span>
                 <h2 style={{ fontFamily: "'Space Mono', monospace", fontSize: '11px', fontWeight: 700, color: '#fff', margin: 0, letterSpacing: '0.18em', textTransform: 'uppercase' }}>
@@ -204,13 +204,13 @@ export default function Privacy() {
 
           {/* Footer */}
           <div style={{ marginTop: '80px', borderTop: '0.5px solid #1a1a1a', paddingTop: '32px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-            <span style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: '#333', letterSpacing: '0.12em' }}>
+            <span style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: '#888', letterSpacing: '0.12em' }}>
               © {new Date().getFullYear()} JAR Intelligence · jarintel.ai
             </span>
             <div style={{ display: 'flex', gap: '24px' }}>
-              <span onClick={() => router.push('/terms')} style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: '#444', letterSpacing: '0.12em', cursor: 'pointer', textTransform: 'uppercase' }}
-                onMouseEnter={e => e.target.style.color = '#888'}
-                onMouseLeave={e => e.target.style.color = '#444'}
+              <span onClick={() => router.push('/terms')} style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: '#888', letterSpacing: '0.12em', cursor: 'pointer', textTransform: 'uppercase' }}
+                onMouseEnter={e => e.target.style.color = '#ccc'}
+                onMouseLeave={e => e.target.style.color = '#888'}
               >Terms of Service</span>
             </div>
           </div>

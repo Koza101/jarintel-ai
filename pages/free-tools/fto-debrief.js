@@ -418,7 +418,7 @@ export default function FtoDebrief() {
             onMouseEnter={e => e.target.style.color = '#fff'}
             onMouseLeave={e => e.target.style.color = '#aaa'}
           >← Free Tools</button>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.3em', color: '#666', textTransform: 'uppercase', marginBottom: '10px' }}>// FTO Debrief Assistant</div>
+          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.3em', color: '#777', textTransform: 'uppercase', marginBottom: '10px' }}>// FTO Debrief Assistant</div>
           <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '32px', fontWeight: 700, color: '#fff', marginBottom: '8px' }}>Daily Observation Report Generator</div>
           <div style={{ fontSize: '15px', color: '#ccc', letterSpacing: '0.06em', lineHeight: 1.8, marginBottom: '48px', maxWidth: '560px' }}>
             Turn your end-of-shift debrief into a completed DOR in minutes.
@@ -557,7 +557,7 @@ export default function FtoDebrief() {
                 <div>
                   <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.3em', color: '#888', textTransform: 'uppercase', marginBottom: '8px' }}>// DOR Output — All fields editable before download</div>
                   <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '18px', fontWeight: 700, color: '#fff' }}>Daily Observation Report</div>
-                  <div style={{ fontSize: '13px', color: '#555', marginTop: '6px' }}>
+                  <div style={{ fontSize: '13px', color: '#aaa', marginTop: '6px' }}>
                     {shiftDate && <span>{shiftDate} · </span>}
                     <span>{phase}</span>
                     {' · '}
@@ -644,7 +644,7 @@ export default function FtoDebrief() {
 
           {/* PRO VERSION */}
           <div style={{ borderTop: '0.5px solid #1a1a1a', marginTop: '80px', paddingTop: '60px' }}>
-            <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.3em', color: '#666', textTransform: 'uppercase', marginBottom: '12px' }}>// Pro Version</div>
+            <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.3em', color: '#777', textTransform: 'uppercase', marginBottom: '12px' }}>// Pro Version</div>
             <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '32px', fontWeight: 700, color: '#fff', marginBottom: '32px' }}>Unlock the full FTO Platform</div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '1px', background: '#1a1a1a', marginBottom: '32px' }}>
               {[
@@ -655,8 +655,8 @@ export default function FtoDebrief() {
                 'Multi-trainee management — handle your full caseload in one place',
               ].map((feature, i) => (
                 <div key={i} style={{ background: '#000', padding: '20px 24px', display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-                  <span style={{ color: '#444', fontSize: '14px', lineHeight: 1, marginTop: '2px', flexShrink: 0 }}>→</span>
-                  <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '13px', color: '#555', lineHeight: 1.6 }}>{feature}</span>
+                  <span style={{ color: '#888', fontSize: '14px', lineHeight: 1, marginTop: '2px', flexShrink: 0 }}>→</span>
+                  <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '13px', color: '#aaa', lineHeight: 1.6 }}>{feature}</span>
                 </div>
               ))}
             </div>
@@ -674,16 +674,16 @@ export default function FtoDebrief() {
         <div style={{ borderTop: '0.5px solid #111', padding: '24px 40px', textAlign: 'center' }}>
           <span
             onClick={() => router.push('/terms')}
-            style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: '#333', letterSpacing: '0.12em', textTransform: 'uppercase', cursor: 'pointer' }}
-            onMouseEnter={e => e.target.style.color = '#666'}
-            onMouseLeave={e => e.target.style.color = '#333'}
+            style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: '#888', letterSpacing: '0.12em', textTransform: 'uppercase', cursor: 'pointer' }}
+            onMouseEnter={e => e.target.style.color = '#bbb'}
+            onMouseLeave={e => e.target.style.color = '#888'}
           >Terms of Service</span>
-          <span style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: '#222', margin: '0 12px' }}>·</span>
+          <span style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: '#666', margin: '0 12px' }}>·</span>
           <span
             onClick={() => router.push('/privacy')}
-            style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: '#333', letterSpacing: '0.12em', textTransform: 'uppercase', cursor: 'pointer' }}
-            onMouseEnter={e => e.target.style.color = '#666'}
-            onMouseLeave={e => e.target.style.color = '#333'}
+            style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: '#888', letterSpacing: '0.12em', textTransform: 'uppercase', cursor: 'pointer' }}
+            onMouseEnter={e => e.target.style.color = '#bbb'}
+            onMouseLeave={e => e.target.style.color = '#888'}
           >Privacy Policy</span>
         </div>
 

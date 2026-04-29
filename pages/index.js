@@ -150,7 +150,7 @@ export default function Home() {
             Explore Free Tools
           </button>
 
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '10px', letterSpacing: '0.25em', color: '#666', textTransform: 'uppercase', margin: '8px 0 0' }}>// Custom AI Deployments</div>
+          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '10px', letterSpacing: '0.25em', color: '#777', textTransform: 'uppercase', margin: '8px 0 0' }}>// Custom AI Deployments</div>
 
           <button
             onClick={() => router.push('/solutions')}

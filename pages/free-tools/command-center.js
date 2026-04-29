@@ -196,7 +196,7 @@ async function generateReportPDF(report) {
   let y = h.margin + 33
 
   // Report type eyebrow
-  doc.setFont('courier', 'normal'); doc.setFontSize(8); doc.setTextColor(120, 120, 120)
+  doc.setFont('courier', 'normal'); doc.setFontSize(8); doc.setTextColor(100, 100, 100)
   doc.text(report.report_type.toUpperCase(), h.margin, y); y += 6
 
   // Subject name
@@ -825,7 +825,7 @@ export default function CommandCenter() {
               {pendingFile ? (
                 <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: '#aa7700', letterSpacing: '0.05em', marginBottom: '8px', lineHeight: 1.5, display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <span>\u{1F4CE} {pendingFile.name} ({formatFileSize(pendingFile.size)})</span>
-                  <span style={{ color: '#444' }}>Processing...</span>
+                  <span style={{ color: '#888' }}>Processing...</span>
                 </div>
               ) : (
                 <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '8px', color: '#777', letterSpacing: '0.05em', marginBottom: '8px', lineHeight: 1.5 }}>

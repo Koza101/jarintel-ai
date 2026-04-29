@@ -269,7 +269,7 @@ function downloadWordTemplate(categories, evalPeriod) {
   const SCALE = '1 = Unacceptable &nbsp;&nbsp;·&nbsp;&nbsp; 2 = Approaching Standard &nbsp;&nbsp;·&nbsp;&nbsp; 3 = Meets Standard &nbsp;&nbsp;·&nbsp;&nbsp; 4 = Above Standard &nbsp;&nbsp;·&nbsp;&nbsp; 5 = Exemplary'
   const row = (label) => `
     <h2 style="font-family:'Courier New',monospace;font-size:10pt;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4pt;margin-top:20pt;margin-bottom:6pt">${label.toUpperCase()}</h2>
-    <p style="font-family:'Courier New',monospace;font-size:8pt;color:#555;margin:0 0 8pt">${SCALE}</p>
+    <p style="font-family:'Courier New',monospace;font-size:8pt;color:#aaa;margin:0 0 8pt">${SCALE}</p>
     <p style="font-family:'Courier New',monospace;font-size:10pt;margin:0 0 6pt"><b>Rating (circle one):</b> &nbsp;&nbsp; 1 &nbsp;&nbsp;&nbsp; 2 &nbsp;&nbsp;&nbsp; 3 &nbsp;&nbsp;&nbsp; 4 &nbsp;&nbsp;&nbsp; 5</p>
     <p style="font-family:'Courier New',monospace;font-size:10pt;margin:0 0 4pt"><b>Notes:</b></p>
     <p style="font-family:'Courier New',monospace;font-size:10pt;color:#aaa">___________________________________________________________________________</p>
@@ -280,7 +280,7 @@ function downloadWordTemplate(categories, evalPeriod) {
     <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
     <head><meta charset='utf-8'></head><body style="margin:1in;font-family:'Courier New',monospace">
     <h1 style="font-size:14pt;font-weight:bold;font-family:'Courier New',monospace;margin-bottom:4pt">JAR Intelligence</h1>
-    <p style="font-size:9pt;color:#666;font-family:'Courier New',monospace;margin:0 0 12pt">Performance Evaluation Template &nbsp;·&nbsp; jarintel.ai</p>
+    <p style="font-size:9pt;color:#777;font-family:'Courier New',monospace;margin:0 0 12pt">Performance Evaluation Template &nbsp;·&nbsp; jarintel.ai</p>
     <hr style="border:0;border-top:1px solid #000;margin:0 0 14pt"/>
     <p style="font-family:'Courier New',monospace;font-size:10pt;margin:0 0 8pt"><b>Employee Name:</b> &nbsp;&nbsp;_____________________________________</p>
     <p style="font-family:'Courier New',monospace;font-size:10pt;margin:0 0 14pt"><b>Evaluation Period:</b> &nbsp;&nbsp;${evalPeriod || '_____________________________________'}</p>
@@ -431,7 +431,7 @@ export default function PerformanceReview() {
             onMouseEnter={e => e.target.style.color = '#fff'}
             onMouseLeave={e => e.target.style.color = '#aaa'}
           >← Free Tools</button>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '10px', letterSpacing: '0.3em', color: '#666', textTransform: 'uppercase', marginBottom: '10px' }}>// Law Enforcement · HR</div>
+          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '10px', letterSpacing: '0.3em', color: '#777', textTransform: 'uppercase', marginBottom: '10px' }}>// Law Enforcement · HR</div>
           <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '32px', fontWeight: 700, color: '#fff', marginBottom: '8px' }}>Performance Review Engine</div>
           <div style={{ fontSize: '15px', color: '#ccc', letterSpacing: '0.06em', lineHeight: 1.8, marginBottom: '48px', maxWidth: '560px' }}>
             AI-generated evaluations built around your agency's template. Employee names are anonymized on your device before any data is transmitted.
@@ -507,7 +507,7 @@ export default function PerformanceReview() {
                     onChange={e => setEvalStartDate(e.target.value)}
                     style={{ ...inputStyle, colorScheme: 'dark', flex: 1 }}
                   />
-                  <span style={{ color: '#444', fontSize: '14px', flexShrink: 0 }}>–</span>
+                  <span style={{ color: '#888', fontSize: '14px', flexShrink: 0 }}>–</span>
                   <input
                     type="date"
                     className="mob-input"
@@ -535,7 +535,7 @@ export default function PerformanceReview() {
                 </div>
 
                 {/* Non-supervisory */}
-                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '8px', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#555', marginBottom: '12px' }}>Non-Supervisory</div>
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '8px', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#aaa', marginBottom: '12px' }}>Non-Supervisory</div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '8px', marginBottom: '20px' }}>
                   {NON_SUPERVISORY_CATEGORIES.map(cat => (
                     <label key={cat} style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}>
@@ -549,13 +549,13 @@ export default function PerformanceReview() {
                         })}
                         style={{ accentColor: '#888', width: '13px', height: '13px', flexShrink: 0 }}
                       />
-                      <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '14px', color: selectedCategories.has(cat) ? '#bbb' : '#555', lineHeight: 1.4 }}>{cat}</span>
+                      <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '14px', color: selectedCategories.has(cat) ? '#bbb' : '#aaa', lineHeight: 1.4 }}>{cat}</span>
                     </label>
                   ))}
                 </div>
 
                 {/* Supervisory */}
-                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '8px', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#555', marginBottom: '12px' }}>Supervisory</div>
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '8px', letterSpacing: '0.22em', textTransform: 'uppercase', color: '#aaa', marginBottom: '12px' }}>Supervisory</div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '8px', marginBottom: '20px' }}>
                   {SUPERVISORY_CATEGORIES.map(cat => (
                     <label key={cat} style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}>
@@ -569,7 +569,7 @@ export default function PerformanceReview() {
                         })}
                         style={{ accentColor: '#888', width: '13px', height: '13px', flexShrink: 0 }}
                       />
-                      <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '14px', color: selectedCategories.has(cat) ? '#bbb' : '#555', lineHeight: 1.4 }}>{cat}</span>
+                      <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '14px', color: selectedCategories.has(cat) ? '#bbb' : '#aaa', lineHeight: 1.4 }}>{cat}</span>
                     </label>
                   ))}
                 </div>
@@ -587,12 +587,12 @@ export default function PerformanceReview() {
                       })}
                       style={{ accentColor: '#888', width: '13px', height: '13px', flexShrink: 0 }}
                     />
-                    <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '14px', color: selectedCategories.has(cat) ? '#bbb' : '#555' }}>{cat}</span>
+                    <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '14px', color: selectedCategories.has(cat) ? '#bbb' : '#aaa' }}>{cat}</span>
                     <span
                       onClick={e => { e.preventDefault(); setCustomCategories(prev => prev.filter(c => c !== cat)); setSelectedCategories(prev => { const next = new Set(prev); next.delete(cat); return next }) }}
-                      style={{ fontFamily: "'Space Mono', monospace", fontSize: '8px', color: '#444', cursor: 'pointer', marginLeft: '4px' }}
+                      style={{ fontFamily: "'Space Mono', monospace", fontSize: '8px', color: '#888', cursor: 'pointer', marginLeft: '4px' }}
                       onMouseEnter={e => e.target.style.color = '#c44'}
-                      onMouseLeave={e => e.target.style.color = '#444'}
+                      onMouseLeave={e => e.target.style.color = '#888'}
                     >✕</span>
                   </label>
                 ))}
@@ -651,7 +651,7 @@ export default function PerformanceReview() {
                 {/* Template upload */}
                 <div style={{ marginTop: '12px' }}>
                   <label style={{ ...labelStyle, marginBottom: '8px' }}>Upload Completed Template (Optional)</label>
-                  <div style={{ fontSize: '12px', color: '#555', marginBottom: '8px', lineHeight: 1.7 }}>
+                  <div style={{ fontSize: '12px', color: '#aaa', marginBottom: '8px', lineHeight: 1.7 }}>
                     Accepts .txt files. For Word (.docx) files, save as Plain Text first. Content will be appended to the notes above.
                   </div>
                   <input
@@ -686,9 +686,9 @@ export default function PerformanceReview() {
                   />
                   <label
                     htmlFor="template-upload"
-                    style={{ display: 'inline-block', fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#666', border: '0.5px dashed #2a2a2a', padding: '10px 20px', cursor: 'pointer' }}
+                    style={{ display: 'inline-block', fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#777', border: '0.5px dashed #2a2a2a', padding: '10px 20px', cursor: 'pointer' }}
                     onMouseEnter={e => { e.currentTarget.style.color = '#999'; e.currentTarget.style.borderColor = '#555' }}
-                    onMouseLeave={e => { e.currentTarget.style.color = '#666'; e.currentTarget.style.borderColor = '#2a2a2a' }}
+                    onMouseLeave={e => { e.currentTarget.style.color = '#777'; e.currentTarget.style.borderColor = '#2a2a2a' }}
                   >Choose File (.txt, .docx, .pdf)</label>
                 </div>
               </div>
@@ -698,7 +698,7 @@ export default function PerformanceReview() {
                 <button type="submit" disabled={!canGenerate}
                   style={{
                     fontFamily: "'Space Mono', monospace", fontSize: '12px', letterSpacing: '0.22em', textTransform: 'uppercase',
-                    color: canGenerate ? '#fff' : '#444', background: 'transparent',
+                    color: canGenerate ? '#fff' : '#888', background: 'transparent',
                     border: `0.5px solid ${canGenerate ? '#666' : '#333'}`,
                     padding: '15px 40px', cursor: canGenerate ? 'pointer' : 'default',
                   }}
@@ -763,7 +763,7 @@ export default function PerformanceReview() {
 
         {/* PRO VERSION */}
         <div style={{ borderTop: '0.5px solid #1a1a1a', padding: '60px 40px', maxWidth: '760px', margin: '0 auto' }}>
-          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.3em', color: '#555', textTransform: 'uppercase', marginBottom: '12px' }}>// Pro Version</div>
+          <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', letterSpacing: '0.3em', color: '#aaa', textTransform: 'uppercase', marginBottom: '12px' }}>// Pro Version</div>
           <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '20px', fontWeight: 700, color: '#fff', marginBottom: '32px' }}>Unlock the full Report Studio</div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '1px', background: '#1a1a1a', marginBottom: '32px' }}>
             {[
@@ -773,8 +773,8 @@ export default function PerformanceReview() {
               'Monthly supervisor prompts — curated eval guidance',
             ].map((feature, i) => (
               <div key={i} style={{ background: '#000', padding: '20px 24px', display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-                <span style={{ color: '#444', fontSize: '14px', lineHeight: 1, marginTop: '2px', flexShrink: 0 }}>→</span>
-                <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '13px', color: '#555', lineHeight: 1.6 }}>{feature}</span>
+                <span style={{ color: '#888', fontSize: '14px', lineHeight: 1, marginTop: '2px', flexShrink: 0 }}>→</span>
+                <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '13px', color: '#aaa', lineHeight: 1.6 }}>{feature}</span>
               </div>
             ))}
           </div>
@@ -790,16 +790,16 @@ export default function PerformanceReview() {
         <div style={{ borderTop: '0.5px solid #111', padding: '24px 40px', textAlign: 'center' }}>
           <span
             onClick={() => router.push('/terms')}
-            style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: '#333', letterSpacing: '0.12em', textTransform: 'uppercase', cursor: 'pointer' }}
-            onMouseEnter={e => e.target.style.color = '#666'}
-            onMouseLeave={e => e.target.style.color = '#333'}
+            style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: '#888', letterSpacing: '0.12em', textTransform: 'uppercase', cursor: 'pointer' }}
+            onMouseEnter={e => e.target.style.color = '#aaa'}
+            onMouseLeave={e => e.target.style.color = '#888'}
           >Terms of Service</span>
-          <span style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: '#222', margin: '0 12px' }}>·</span>
+          <span style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: '#666', margin: '0 12px' }}>·</span>
           <span
             onClick={() => router.push('/privacy')}
-            style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: '#333', letterSpacing: '0.12em', textTransform: 'uppercase', cursor: 'pointer' }}
-            onMouseEnter={e => e.target.style.color = '#666'}
-            onMouseLeave={e => e.target.style.color = '#333'}
+            style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: '#888', letterSpacing: '0.12em', textTransform: 'uppercase', cursor: 'pointer' }}
+            onMouseEnter={e => e.target.style.color = '#aaa'}
+            onMouseLeave={e => e.target.style.color = '#888'}
           >Privacy Policy</span>
         </div>
 
