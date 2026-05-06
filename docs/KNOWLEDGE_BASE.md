@@ -10,6 +10,7 @@ JAR Intelligence (jarintel.ai) is a modular, a-la-carte SaaS platform being buil
 JAR Intelligence is not a single-vertical product. It is a modular platform where tool sets are built for specific markets:
 - Wave 1 — Law Enforcement: AI-powered administrative tools for law enforcement agencies (performance reviews, FTO documentation, crime intelligence briefings, command center dashboard). Currently live at jarintel.ai.
 - Wave 2 — Business Enterprise: AI-powered operational and business success tools targeting integrators and manufacturers in the security industry first, then expanding to other verticals.
+
 Each wave is its own tool set built on the same platform infrastructure. Agencies and businesses subscribe to the tools relevant to their vertical.
 
 ## COMPANIES
@@ -31,6 +32,7 @@ Critical rules:
 - Always use Pages Router patterns — next/head, next/router, no "use client"
 - Model string: claude-sonnet-4-20250514 (never claude-sonnet-4-6 or other variants)
 - Never use Vercel AI SDK — always use Anthropic SDK directly
+- Vercel blocks Next.js below 15.3.6 (CVE-2025-66478)
 - pip installs always use --break-system-packages flag
 
 ## JARINTEL.AI PLATFORM
@@ -217,15 +219,42 @@ Wave 2 will map similar buckets for the business enterprise market.
 
 ## CURRENT STATUS AND PRIORITIES
 
+### Completed
+- jarintel.ai live with 4 free tools + Command Center
+- Cookbook internal workspace (login, chat, projects in progress)
+- FTO knowledge base baked into system prompts
+- Agency-agnostic system prompts throughout
+- Branded pilot proposal for law enforcement pilot partner
+
 ### Active Issues
+- Cookbook tasks not saving to Supabase
+- Cookbook projects/[id] showing "project not found"
 - Cookbook chat responses showing raw JSON/markdown
+- Cookbook file upload not yet implemented
 - Cookbook not mobile optimized / no PWA yet
 - Usage logs not consistently saving across all tools
+- All cookbook APIs returning 403 due to auth token not being sent from frontend
 
 ### Next Build Priorities
-- Fix all cookbook bugs (chat formatting, file upload)
+- Fix all cookbook bugs (tasks, projects, chat formatting, file upload, auth)
 - PWA manifest + mobile optimization for cookbook
 - Connect Performance Review and FTO tools to command_center_reports table
 - MFA implementation for CJIS compliance
 - Audit logging table
 - Plaid bank feeds in JAR Command Center
+
+## COOKBOOK SCOPE
+The Cookbook is strictly a build management workspace for Justin and Mason. It contains:
+- Shared Claude chat for engineering decisions and code generation
+- Project and task management for JAR Intelligence builds
+- Notes board with file attachments per project
+
+The Cookbook is NOT a productivity tool, communication tool, or email client. Do not add Gmail, email triage, calendar integration, or any personal productivity features to the Cookbook. Those belong in the JAR Command Center app. If asked to add these features to the Cookbook, decline and redirect to the Command Center.
+
+### WHAT NOT TO BUILD IN THE COOKBOOK
+- Gmail or email integration of any kind
+- Calendar views or iCal feeds
+- Email triage or inbox management
+- Any of Justin's four personal email accounts
+- Scheduling or time management tools
+- Anything that duplicates JAR Command Center functionality
