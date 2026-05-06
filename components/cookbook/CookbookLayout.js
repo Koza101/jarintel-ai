@@ -9,9 +9,8 @@ export const useCookbook = () => useContext(CookbookContext);
 
 const NAV_SECTIONS = [
   { label: 'WORKSPACE', items: [{ name: 'Dashboard', href: '/cookbook' }] },
-  { label: 'TRIAGE', items: [{ name: 'Triage', href: '/cookbook/triage' }] },
-  { label: 'CHAT', items: [{ name: 'Chat', href: '/cookbook/chat' }] },
   { label: 'PROJECTS', items: [{ name: 'Projects', href: '/cookbook/projects' }] },
+  { label: 'CHAT', items: [{ name: 'Chat', href: '/cookbook/chat' }] },
 ];
 
 export default function CookbookLayout({ children }) {
