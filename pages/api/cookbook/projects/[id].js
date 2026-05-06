@@ -7,6 +7,7 @@ export default async function handler(req, res) {
   const userEmail = req.method === 'GET' ? req.query.userEmail : req.body?.userEmail;
 
   if (!userEmail || !ALLOWED_EMAILS.includes(userEmail)) {
+    console.log('[cookbook/projects/id] Auth rejected, email:', userEmail);
     return res.status(403).json({ error: 'Forbidden' });
   }
 

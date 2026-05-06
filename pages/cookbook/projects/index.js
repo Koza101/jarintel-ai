@@ -16,7 +16,7 @@ function ProjectsPage() {
     try {
       const res = await fetch(`/api/cookbook/projects?userEmail=${encodeURIComponent(user.email)}`);
       const data = await res.json();
-      if (data.projects) setProjects(data.projects);
+      setProjects(Array.isArray(data) ? data : data.projects || []);
     } catch (err) {
       console.error('Failed to fetch projects:', err);
     } finally {
@@ -202,8 +202,8 @@ function ProjectsPage() {
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: 16 }}>
           {projects.map((project) => {
-            const taskCount = project.task_count || 0;
-            const completedCount = project.completed_count || 0;
+            const taskCount = project.total_tasks || 0;
+            const completedCount = project.done_tasks || 0;
             const completionPct = taskCount > 0 ? Math.round((completedCount / taskCount) * 100) : 0;
 
             return (

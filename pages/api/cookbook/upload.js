@@ -10,6 +10,7 @@ export default async function handler(req, res) {
   const { fileName, fileContent, userEmail } = req.body;
 
   if (!userEmail || !ALLOWED_EMAILS.includes(userEmail)) {
+    console.log('[cookbook/upload] Auth rejected, email:', userEmail);
     return res.status(403).json({ error: 'Forbidden' });
   }
 
