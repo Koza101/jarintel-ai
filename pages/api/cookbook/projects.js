@@ -1,6 +1,6 @@
 import { supabaseAdmin } from '../../../lib/supabase-admin';
 
-const ALLOWED_EMAILS = ['justin@jarintel.ai', 'mason@jarintel.ai'];
+const ALLOWED_EMAILS = ['stearns.justin1@gmail.com', 'mason@jarintel.ai'];
 
 export default async function handler(req, res) {
   const userEmail = req.method === 'GET' ? req.query.userEmail : req.body?.userEmail;
