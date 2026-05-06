@@ -2,7 +2,7 @@ import React, { useState, useEffect, createContext, useContext } from 'react';
 import { useRouter } from 'next/router';
 import { supabase } from '../../lib/supabase';
 
-const ALLOWED_EMAILS = ['justin@jarintel.ai', 'mason@jarintel.ai'];
+const ALLOWED_EMAILS = ['stearns.justin1@gmail.com', 'mason@jarintel.ai'];
 
 const CookbookContext = createContext(null);
 export const useCookbook = () => useContext(CookbookContext);
@@ -31,7 +31,7 @@ export default function CookbookLayout({ children }) {
     const checkSession = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session || !ALLOWED_EMAILS.includes(session.user.email)) {
-        router.push('/');
+        router.push('/cookbook/login');
         return;
       }
       setUser({ email: session.user.email });
@@ -43,7 +43,7 @@ export default function CookbookLayout({ children }) {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!session || !ALLOWED_EMAILS.includes(session.user.email)) {
         setUser(null);
-        router.push('/');
+        router.push('/cookbook/login');
         return;
       }
       setUser({ email: session.user.email });
@@ -55,7 +55,7 @@ export default function CookbookLayout({ children }) {
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
-    router.push('/');
+    router.push('/cookbook/login');
   };
 
   if (loading) {

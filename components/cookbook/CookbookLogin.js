@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { supabase } from '../../lib/supabase';
 
-const ALLOWED_EMAILS = ['justin@jarintel.ai', 'mason@jarintel.ai'];
+const ALLOWED_EMAILS = ['stearns.justin1@gmail.com', 'mason@jarintel.ai'];
 
 export default function CookbookLogin({ onSuccess }) {
   const [email, setEmail] = useState('');
