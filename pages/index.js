@@ -1,10 +1,17 @@
 import Head from 'next/head'
 import { useRouter } from 'next/router'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 export default function Home() {
   const router = useRouter()
   const [menuOpen, setMenuOpen] = useState(false)
+
+  useEffect(() => {
+    const hash = window.location.hash
+    if (hash && hash.includes('type=recovery')) {
+      router.replace('/cookbook/login' + hash)
+    }
+  }, [router])
 
   const navItems = [
     { label: 'Home', href: '/' },
