@@ -1,18 +1,18 @@
 import { supabaseAdmin } from '../../../lib/supabase-admin';
-
-const ALLOWED_EMAILS = ['stearns.justin1@gmail.com', 'mason@jarintel.ai'];
+import { authenticateCookbookUser } from '../../../lib/cookbook-auth';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { fileName, fileContent, userEmail } = req.body;
-
-  if (!userEmail || !ALLOWED_EMAILS.includes(userEmail)) {
-    console.log('[cookbook/upload] Auth rejected, email:', userEmail);
+  const { user, error: authError } = await authenticateCookbookUser(req);
+  if (!user) {
+    console.log('[cookbook/upload] Auth rejected:', authError);
     return res.status(403).json({ error: 'Forbidden' });
   }
+
+  const { fileName, fileContent } = req.body;
 
   if (!fileName || !fileContent) {
     return res.status(400).json({ error: 'fileName and fileContent (base64) are required' });
@@ -36,7 +36,7 @@ export default async function handler(req, res) {
 
     return res.status(200).json({ url: urlData.publicUrl });
   } catch (error) {
-    console.error('Upload error:', error);
+    console.error('[cookbook/upload] error:', error);
     return res.status(500).json({ error: error.message || 'Upload failed' });
   }
 }

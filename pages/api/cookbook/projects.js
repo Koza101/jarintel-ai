@@ -1,12 +1,10 @@
 import { supabaseAdmin } from '../../../lib/supabase-admin';
-
-const ALLOWED_EMAILS = ['stearns.justin1@gmail.com', 'mason@jarintel.ai'];
+import { authenticateCookbookUser } from '../../../lib/cookbook-auth';
 
 export default async function handler(req, res) {
-  const userEmail = req.method === 'GET' ? req.query.userEmail : req.body?.userEmail;
-
-  if (!userEmail || !ALLOWED_EMAILS.includes(userEmail)) {
-    console.log('[cookbook/projects] Auth rejected, email:', userEmail);
+  const { user, error: authError } = await authenticateCookbookUser(req);
+  if (!user) {
+    console.log('[cookbook/projects] Auth rejected:', authError);
     return res.status(403).json({ error: 'Forbidden' });
   }
 
@@ -18,7 +16,6 @@ export default async function handler(req, res) {
 
     if (error) return res.status(500).json({ error: error.message });
 
-    // Fetch task counts per project
     const projectIds = projects.map((p) => p.id);
 
     if (projectIds.length === 0) {
@@ -38,7 +35,7 @@ export default async function handler(req, res) {
         taskCounts[task.project_id] = { total: 0, done: 0 };
       }
       taskCounts[task.project_id].total++;
-      if (task.status === 'done') {
+      if (task.status === 'Done') {
         taskCounts[task.project_id].done++;
       }
     }
@@ -61,7 +58,7 @@ export default async function handler(req, res) {
 
     const { data, error } = await supabaseAdmin
       .from('cookbook_projects')
-      .insert({ name, description: description || null, status: status || 'active', created_by: userEmail })
+      .insert({ name, description: description || null, status: status || 'Active', created_by: user.email })
       .select()
       .single();
 

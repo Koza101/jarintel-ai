@@ -3,7 +3,7 @@ import Head from 'next/head';
 import CookbookLayout, { useCookbook } from '../../components/cookbook/CookbookLayout';
 
 function ChatContent() {
-  const { user } = useCookbook();
+  const { user, getAuthHeaders } = useCookbook();
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
@@ -21,17 +21,18 @@ function ChatContent() {
     if (!user?.email) return;
     const fetchMessages = async () => {
       try {
-        const res = await fetch(`/api/cookbook/messages?userEmail=${encodeURIComponent(user.email)}`);
+        const headers = await getAuthHeaders();
+        const res = await fetch('/api/cookbook/messages', { headers });
         if (res.ok) {
           const data = await res.json();
-          setMessages(data.messages || []);
+          setMessages(Array.isArray(data) ? data : []);
         }
       } catch (err) {
         console.error('Failed to fetch messages:', err);
       }
     };
     fetchMessages();
-  }, [user?.email]);
+  }, [user?.email, getAuthHeaders]);
 
   const getSenderName = (email) => {
     if (!email || email === 'assistant') return 'JAR AI';
@@ -67,14 +68,12 @@ function ChatContent() {
     setMessages((prev) => [...prev, userMessage]);
 
     try {
+      const headers = await getAuthHeaders();
+
       await fetch('/api/cookbook/messages', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          role: 'user',
-          user_email: user.email,
-          content,
-        }),
+        headers,
+        body: JSON.stringify({ role: 'user', content }),
       });
 
       const allMessages = [...messages, userMessage];
@@ -85,16 +84,13 @@ function ChatContent() {
 
       const chatRes = await fetch('/api/cookbook/chat', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          messages: contextMessages,
-          userEmail: user.email,
-        }),
+        headers,
+        body: JSON.stringify({ messages: contextMessages }),
       });
 
       if (chatRes.ok) {
         const chatData = await chatRes.json();
-        const assistantContent = chatData.content || chatData.message || 'No response.';
+        const assistantContent = chatData.response || chatData.content || chatData.message || 'No response.';
 
         const assistantMessage = {
           role: 'assistant',
@@ -105,22 +101,20 @@ function ChatContent() {
 
         await fetch('/api/cookbook/messages', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            role: 'assistant',
-            user_email: 'assistant',
-            content: assistantContent,
-          }),
+          headers,
+          body: JSON.stringify({ role: 'assistant', content: assistantContent }),
         });
 
         setMessages((prev) => [...prev, assistantMessage]);
       } else {
+        const errData = await chatRes.json().catch(() => ({}));
+        console.error('Chat API error:', chatRes.status, errData);
         setMessages((prev) => [
           ...prev,
           {
             role: 'assistant',
             user_email: 'assistant',
-            content: 'Error: Failed to get a response.',
+            content: `Error: ${errData.error || 'Failed to get a response.'}`,
             created_at: new Date().toISOString(),
           },
         ]);
@@ -144,10 +138,10 @@ function ChatContent() {
   const handleClear = async () => {
     if (!confirm('Clear entire conversation history?')) return;
     try {
+      const headers = await getAuthHeaders();
       await fetch('/api/cookbook/messages', {
         method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userEmail: user.email }),
+        headers,
       });
       setMessages([]);
     } catch (err) {

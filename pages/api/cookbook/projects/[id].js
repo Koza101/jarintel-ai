@@ -1,13 +1,12 @@
 import { supabaseAdmin } from '../../../../lib/supabase-admin';
-
-const ALLOWED_EMAILS = ['stearns.justin1@gmail.com', 'mason@jarintel.ai'];
+import { authenticateCookbookUser } from '../../../../lib/cookbook-auth';
 
 export default async function handler(req, res) {
   const { id } = req.query;
-  const userEmail = req.method === 'GET' ? req.query.userEmail : req.body?.userEmail;
 
-  if (!userEmail || !ALLOWED_EMAILS.includes(userEmail)) {
-    console.log('[cookbook/projects/id] Auth rejected, email:', userEmail);
+  const { user, error: authError } = await authenticateCookbookUser(req);
+  if (!user) {
+    console.log('[cookbook/projects/id] Auth rejected:', authError);
     return res.status(403).json({ error: 'Forbidden' });
   }
 
@@ -44,7 +43,7 @@ export default async function handler(req, res) {
   }
 
   if (req.method === 'PATCH') {
-    const { userEmail: _, ...updates } = req.body;
+    const { ...updates } = req.body;
 
     const { data, error } = await supabaseAdmin
       .from('cookbook_projects')

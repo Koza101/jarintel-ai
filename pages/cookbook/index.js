@@ -41,12 +41,11 @@ function getActivityIcon(type) {
 }
 
 function DashboardContent() {
-  const cookbook = useCookbook();
+  const { user, getAuthHeaders } = useCookbook();
   const [projects, setProjects] = useState([]);
   const [activity, setActivity] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const user = cookbook?.user;
   const email = user?.email;
   const firstName = getFirstName(email);
   const today = new Date();
@@ -56,9 +55,11 @@ function DashboardContent() {
 
     const fetchData = async () => {
       try {
+        const headers = await getAuthHeaders();
+
         const [projRes, actRes] = await Promise.all([
-          fetch(`/api/cookbook/projects?userEmail=${encodeURIComponent(email)}`),
-          fetch(`/api/cookbook/activity?userEmail=${encodeURIComponent(email)}`),
+          fetch('/api/cookbook/projects', { headers }),
+          fetch('/api/cookbook/activity', { headers }),
         ]);
 
         if (projRes.ok) {
@@ -78,7 +79,7 @@ function DashboardContent() {
     };
 
     fetchData();
-  }, [email]);
+  }, [email, getAuthHeaders]);
 
   if (!user) return null;
 
@@ -92,8 +93,9 @@ function DashboardContent() {
   }).length;
 
   const openTasks = projects.reduce((sum, p) => {
-    const tasks = p.tasks || [];
-    return sum + tasks.filter((t) => t.status !== 'Done').length;
+    const total = p.total_tasks || 0;
+    const done = p.done_tasks || 0;
+    return sum + (total - done);
   }, 0);
 
   const recentActivity = activity.slice(0, 10);

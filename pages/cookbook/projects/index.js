@@ -3,7 +3,7 @@ import { useRouter } from 'next/router';
 import CookbookLayout, { useCookbook } from '../../../components/cookbook/CookbookLayout';
 
 function ProjectsPage() {
-  const { user } = useCookbook();
+  const { user, getAuthHeaders } = useCookbook();
   const router = useRouter();
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -14,7 +14,8 @@ function ProjectsPage() {
   const fetchProjects = async () => {
     if (!user?.email) return;
     try {
-      const res = await fetch(`/api/cookbook/projects?userEmail=${encodeURIComponent(user.email)}`);
+      const headers = await getAuthHeaders();
+      const res = await fetch('/api/cookbook/projects', { headers });
       const data = await res.json();
       setProjects(Array.isArray(data) ? data : data.projects || []);
     } catch (err) {
@@ -30,13 +31,14 @@ function ProjectsPage() {
 
   const handleCreate = async (e) => {
     e.preventDefault();
-    if (!formData.name.trim()) return;
+    if (!formData.name.trim() || submitting) return;
     setSubmitting(true);
     try {
+      const headers = await getAuthHeaders();
       const res = await fetch('/api/cookbook/projects', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...formData, userEmail: user.email }),
+        headers,
+        body: JSON.stringify(formData),
       });
       if (res.ok) {
         setFormData({ name: '', description: '', status: 'Active' });
@@ -53,10 +55,10 @@ function ProjectsPage() {
   const handleDelete = async (projectId) => {
     if (!confirm('Delete this project and all its tasks and notes?')) return;
     try {
+      const headers = await getAuthHeaders();
       await fetch(`/api/cookbook/projects/${projectId}`, {
         method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userEmail: user.email }),
+        headers,
       });
       fetchProjects();
     } catch (err) {

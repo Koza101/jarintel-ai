@@ -1,12 +1,10 @@
 import { supabaseAdmin } from '../../../lib/supabase-admin';
-
-const ALLOWED_EMAILS = ['stearns.justin1@gmail.com', 'mason@jarintel.ai'];
+import { authenticateCookbookUser } from '../../../lib/cookbook-auth';
 
 export default async function handler(req, res) {
-  const userEmail = req.method === 'GET' ? req.query.userEmail : req.body?.userEmail;
-
-  if (!userEmail || !ALLOWED_EMAILS.includes(userEmail)) {
-    console.log('[cookbook/messages] Auth rejected, email:', userEmail);
+  const { user, error: authError } = await authenticateCookbookUser(req);
+  if (!user) {
+    console.log('[cookbook/messages] Auth rejected:', authError);
     return res.status(403).json({ error: 'Forbidden' });
   }
 
@@ -29,7 +27,7 @@ export default async function handler(req, res) {
 
     const { data, error } = await supabaseAdmin
       .from('cookbook_messages')
-      .insert({ user_email: userEmail, role, content })
+      .insert({ user_email: user.email, role, content })
       .select()
       .single();
 
@@ -41,7 +39,7 @@ export default async function handler(req, res) {
     const { error } = await supabaseAdmin
       .from('cookbook_messages')
       .delete()
-      .neq('id', '00000000-0000-0000-0000-000000000000'); // delete all rows
+      .neq('id', '00000000-0000-0000-0000-000000000000');
 
     if (error) return res.status(500).json({ error: error.message });
     return res.status(200).json({ success: true });

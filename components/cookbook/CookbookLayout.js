@@ -1,4 +1,4 @@
-import React, { useState, useEffect, createContext, useContext } from 'react';
+import React, { useState, useEffect, createContext, useContext, useCallback } from 'react';
 import { useRouter } from 'next/router';
 import { supabase } from '../../lib/supabase';
 
@@ -26,6 +26,14 @@ export default function CookbookLayout({ children }) {
   const router = useRouter();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  const getAuthHeaders = useCallback(async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    return {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${session?.access_token}`,
+    };
+  }, []);
 
   useEffect(() => {
     const checkSession = async () => {
@@ -76,7 +84,7 @@ export default function CookbookLayout({ children }) {
   }
 
   return (
-    <CookbookContext.Provider value={{ user }}>
+    <CookbookContext.Provider value={{ user, getAuthHeaders }}>
       <div style={{ background: '#000', color: '#fff', minHeight: '100vh', fontFamily: "'JetBrains Mono', monospace" }}>
         {/* Top Bar */}
         <div style={{

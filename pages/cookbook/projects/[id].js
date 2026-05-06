@@ -3,7 +3,7 @@ import { useRouter } from 'next/router';
 import CookbookLayout, { useCookbook } from '../../../components/cookbook/CookbookLayout';
 
 function ProjectDetail() {
-  const { user } = useCookbook();
+  const { user, getAuthHeaders } = useCookbook();
   const router = useRouter();
   const { id } = router.query;
 
@@ -14,7 +14,7 @@ function ProjectDetail() {
 
   // Task state
   const [showTaskForm, setShowTaskForm] = useState(false);
-  const [taskForm, setTaskForm] = useState({ title: '', assignee: 'justin@jarintel.ai', priority: 'Medium', due_date: '' });
+  const [taskForm, setTaskForm] = useState({ title: '', assignee: 'stearns.justin1@gmail.com', priority: 'Medium', due_date: '' });
   const [taskSubmitting, setTaskSubmitting] = useState(false);
   const [expandedTask, setExpandedTask] = useState(null);
   const [taskNotes, setTaskNotes] = useState({});
@@ -32,16 +32,24 @@ function ProjectDetail() {
   const fetchProject = async () => {
     if (!id || !user?.email) return;
     try {
-      const res = await fetch(`/api/cookbook/projects/${id}?userEmail=${encodeURIComponent(user.email)}`);
+      const headers = await getAuthHeaders();
+      const res = await fetch(`/api/cookbook/projects/${id}`, { headers });
+      if (!res.ok) {
+        console.error('Failed to fetch project:', res.status);
+        setLoading(false);
+        return;
+      }
       const data = await res.json();
-      if (data.project) setProject(data.project);
-      if (data.tasks) {
-        setTasks(data.tasks);
+      // API returns { ...project, tasks: [...], notes: [...] }
+      const { tasks: projectTasks, notes: projectNotes, ...projectData } = data;
+      setProject(projectData);
+      if (projectTasks) {
+        setTasks(projectTasks);
         const notesMap = {};
-        data.tasks.forEach((t) => { notesMap[t.id] = t.notes || ''; });
+        projectTasks.forEach((t) => { notesMap[t.id] = t.notes || ''; });
         setTaskNotes(notesMap);
       }
-      if (data.notes) setNotes(data.notes);
+      if (projectNotes) setNotes(projectNotes);
     } catch (err) {
       console.error('Failed to fetch project:', err);
     } finally {
@@ -56,15 +64,16 @@ function ProjectDetail() {
   // --- Task handlers ---
   const handleCreateTask = async (e) => {
     e.preventDefault();
-    if (!taskForm.title.trim()) return;
+    if (!taskForm.title.trim() || taskSubmitting) return;
     setTaskSubmitting(true);
     try {
+      const headers = await getAuthHeaders();
       await fetch('/api/cookbook/tasks', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...taskForm, project_id: id, status: 'To Do', userEmail: user.email }),
+        headers,
+        body: JSON.stringify({ ...taskForm, project_id: id, status: 'To Do' }),
       });
-      setTaskForm({ title: '', assignee: 'justin@jarintel.ai', priority: 'Medium', due_date: '' });
+      setTaskForm({ title: '', assignee: 'stearns.justin1@gmail.com', priority: 'Medium', due_date: '' });
       setShowTaskForm(false);
       fetchProject();
     } catch (err) {
@@ -77,10 +86,11 @@ function ProjectDetail() {
   const cycleStatus = async (task) => {
     const next = task.status === 'To Do' ? 'In Progress' : task.status === 'In Progress' ? 'Done' : 'To Do';
     try {
-      await fetch(`/api/cookbook/tasks/${task.id}`, {
+      const headers = await getAuthHeaders();
+      await fetch('/api/cookbook/tasks', {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: next, userEmail: user.email }),
+        headers,
+        body: JSON.stringify({ id: task.id, status: next }),
       });
       fetchProject();
     } catch (err) {
@@ -90,10 +100,11 @@ function ProjectDetail() {
 
   const saveTaskNotes = async (taskId) => {
     try {
-      await fetch(`/api/cookbook/tasks/${taskId}`, {
+      const headers = await getAuthHeaders();
+      await fetch('/api/cookbook/tasks', {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ notes: taskNotes[taskId] || '', userEmail: user.email }),
+        headers,
+        body: JSON.stringify({ id: taskId, notes: taskNotes[taskId] || '' }),
       });
     } catch (err) {
       console.error('Failed to save task notes:', err);
@@ -102,10 +113,11 @@ function ProjectDetail() {
 
   const deleteTask = async (taskId) => {
     try {
-      await fetch(`/api/cookbook/tasks/${taskId}`, {
+      const headers = await getAuthHeaders();
+      await fetch('/api/cookbook/tasks', {
         method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userEmail: user.email }),
+        headers,
+        body: JSON.stringify({ id: taskId }),
       });
       fetchProject();
     } catch (err) {
@@ -122,10 +134,11 @@ function ProjectDetail() {
       const reader = new FileReader();
       reader.onload = async () => {
         const base64 = reader.result.split(',')[1];
+        const headers = await getAuthHeaders();
         const res = await fetch('/api/cookbook/upload', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ fileName: file.name, fileContent: base64, userEmail: user.email }),
+          headers,
+          body: JSON.stringify({ fileName: file.name, fileContent: base64 }),
         });
         const data = await res.json();
         if (data.url) {
@@ -142,20 +155,19 @@ function ProjectDetail() {
 
   const handleCreateNote = async (e) => {
     e.preventDefault();
-    if (!noteForm.title.trim()) return;
+    if (!noteForm.title.trim() || noteSubmitting) return;
     setNoteSubmitting(true);
     try {
+      const headers = await getAuthHeaders();
       await fetch('/api/cookbook/notes', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           project_id: id,
           title: noteForm.title,
           body: noteForm.body,
-          author: user.email,
           file_url: noteForm.file_url || null,
           file_name: noteForm.file_name || null,
-          userEmail: user.email,
         }),
       });
       setNoteForm({ title: '', body: '', file_url: '', file_name: '' });
@@ -171,10 +183,11 @@ function ProjectDetail() {
 
   const deleteNote = async (noteId) => {
     try {
-      await fetch(`/api/cookbook/notes/${noteId}`, {
+      const headers = await getAuthHeaders();
+      await fetch('/api/cookbook/notes', {
         method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userEmail: user.email }),
+        headers,
+        body: JSON.stringify({ id: noteId }),
       });
       fetchProject();
     } catch (err) {
@@ -309,7 +322,7 @@ function ProjectDetail() {
                 }}
               >
                 <option value="All">All</option>
-                <option value="justin@jarintel.ai">Justin</option>
+                <option value="stearns.justin1@gmail.com">Justin</option>
                 <option value="mason@jarintel.ai">Mason</option>
               </select>
               <select
@@ -380,7 +393,7 @@ function ProjectDetail() {
                     cursor: 'pointer',
                   }}
                 >
-                  <option value="justin@jarintel.ai">Justin</option>
+                  <option value="stearns.justin1@gmail.com">Justin</option>
                   <option value="mason@jarintel.ai">Mason</option>
                 </select>
                 <select
@@ -461,7 +474,6 @@ function ProjectDetail() {
                     }}
                     onClick={() => setExpandedTask(expandedTask === task.id ? null : task.id)}
                   >
-                    {/* Priority dot */}
                     <span style={{
                       width: 8,
                       height: 8,
@@ -469,8 +481,6 @@ function ProjectDetail() {
                       background: priorityColor(task.priority),
                       flexShrink: 0,
                     }} />
-
-                    {/* Title */}
                     <span style={{
                       fontFamily: "'JetBrains Mono', monospace",
                       fontSize: 13,
@@ -480,8 +490,6 @@ function ProjectDetail() {
                     }}>
                       {task.title}
                     </span>
-
-                    {/* Assignee */}
                     <span style={{
                       fontFamily: "'JetBrains Mono', monospace",
                       fontSize: 11,
@@ -490,8 +498,6 @@ function ProjectDetail() {
                     }}>
                       {firstName(task.assignee)}
                     </span>
-
-                    {/* Status button */}
                     <button
                       onClick={(e) => { e.stopPropagation(); cycleStatus(task); }}
                       style={{
@@ -510,8 +516,6 @@ function ProjectDetail() {
                     >
                       {task.status}
                     </button>
-
-                    {/* Due date */}
                     {task.due_date && (
                       <span style={{
                         fontFamily: "'JetBrains Mono', monospace",
@@ -522,8 +526,6 @@ function ProjectDetail() {
                         {new Date(task.due_date).toLocaleDateString()}
                       </span>
                     )}
-
-                    {/* Delete */}
                     <button
                       onClick={(e) => { e.stopPropagation(); deleteTask(task.id); }}
                       style={{
@@ -543,7 +545,6 @@ function ProjectDetail() {
                     </button>
                   </div>
 
-                  {/* Expanded notes */}
                   {expandedTask === task.id && (
                     <div style={{ padding: '0 14px 14px 14px' }}>
                       <textarea
@@ -603,7 +604,7 @@ function ProjectDetail() {
             <div style={{ color: '#555', fontFamily: "'JetBrains Mono', monospace", fontSize: 12 }}>No notes yet.</div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {[...notes].reverse().map((note) => (
+              {notes.map((note) => (
                 <div
                   key={note.id}
                   style={{
