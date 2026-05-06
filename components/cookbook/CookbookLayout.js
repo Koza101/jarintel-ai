@@ -8,24 +8,24 @@ const CookbookContext = createContext(null);
 export const useCookbook = () => useContext(CookbookContext);
 
 const NAV_SECTIONS = [
-  {
-    label: 'WORKSPACE',
-    items: [{ name: 'Dashboard', href: '/cookbook' }],
-  },
-  {
-    label: 'PROJECTS',
-    items: [{ name: 'Projects', href: '/cookbook/projects' }],
-  },
-  {
-    label: 'CHAT',
-    items: [{ name: 'Chat', href: '/cookbook/chat' }],
-  },
+  { label: 'WORKSPACE', items: [{ name: 'Dashboard', href: '/cookbook' }] },
+  { label: 'PROJECTS', items: [{ name: 'Projects', href: '/cookbook/projects' }] },
+  { label: 'CHAT', items: [{ name: 'Chat', href: '/cookbook/chat' }] },
 ];
 
 export default function CookbookLayout({ children }) {
   const router = useRouter();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 768);
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, []);
 
   const getAuthHeaders = useCallback(async () => {
     const { data: { session } } = await supabase.auth.getSession();
@@ -61,6 +61,11 @@ export default function CookbookLayout({ children }) {
     return () => subscription.unsubscribe();
   }, [router]);
 
+  // Close sidebar on navigation
+  useEffect(() => {
+    setSidebarOpen(false);
+  }, [router.pathname]);
+
   const handleSignOut = async () => {
     await supabase.auth.signOut();
     router.push('/cookbook/login');
@@ -83,6 +88,8 @@ export default function CookbookLayout({ children }) {
     );
   }
 
+  const sidebarWidth = 220;
+
   return (
     <CookbookContext.Provider value={{ user, getAuthHeaders }}>
       <div style={{ background: '#000', color: '#fff', minHeight: '100vh', fontFamily: "'JetBrains Mono', monospace" }}>
@@ -98,10 +105,29 @@ export default function CookbookLayout({ children }) {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          padding: '0 20px',
+          padding: '0 16px',
           zIndex: 100,
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            {isMobile && (
+              <button
+                onClick={() => setSidebarOpen(!sidebarOpen)}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  padding: '4px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 4,
+                }}
+                aria-label="Toggle menu"
+              >
+                <span style={{ display: 'block', width: 20, height: 1.5, background: '#888' }} />
+                <span style={{ display: 'block', width: 20, height: 1.5, background: '#888' }} />
+                <span style={{ display: 'block', width: 20, height: 1.5, background: '#888' }} />
+              </button>
+            )}
             <span style={{
               fontFamily: "'Space Mono', monospace",
               fontWeight: 700,
@@ -111,26 +137,30 @@ export default function CookbookLayout({ children }) {
             }}>
               JAR Intelligence
             </span>
-            <span style={{
-              fontFamily: "'Space Mono', monospace",
-              fontSize: 11,
-              color: '#555',
-              letterSpacing: 2,
-              textTransform: 'uppercase',
-              borderLeft: '1px solid #333',
-              paddingLeft: 16,
-            }}>
-              COOKBOOK
-            </span>
+            {!isMobile && (
+              <span style={{
+                fontFamily: "'Space Mono', monospace",
+                fontSize: 11,
+                color: '#555',
+                letterSpacing: 2,
+                textTransform: 'uppercase',
+                borderLeft: '1px solid #333',
+                paddingLeft: 12,
+              }}>
+                COOKBOOK
+              </span>
+            )}
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            <span style={{
-              fontFamily: "'Space Mono', monospace",
-              fontSize: 12,
-              color: '#aaa',
-            }}>
-              {user?.email}
-            </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            {!isMobile && (
+              <span style={{
+                fontFamily: "'Space Mono', monospace",
+                fontSize: 12,
+                color: '#aaa',
+              }}>
+                {user?.email}
+              </span>
+            )}
             <button
               onClick={handleSignOut}
               style={{
@@ -143,26 +173,41 @@ export default function CookbookLayout({ children }) {
                 cursor: 'pointer',
                 borderRadius: 3,
               }}
-              onMouseEnter={(e) => { e.target.style.color = '#fff'; e.target.style.borderColor = '#555'; }}
-              onMouseLeave={(e) => { e.target.style.color = '#aaa'; e.target.style.borderColor = '#333'; }}
             >
               Sign Out
             </button>
           </div>
         </div>
 
-        {/* Left Sidebar */}
+        {/* Mobile overlay */}
+        {isMobile && sidebarOpen && (
+          <div
+            style={{
+              position: 'fixed',
+              top: 56,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              background: 'rgba(0,0,0,0.6)',
+              zIndex: 98,
+            }}
+            onClick={() => setSidebarOpen(false)}
+          />
+        )}
+
+        {/* Sidebar */}
         <div style={{
           position: 'fixed',
           top: 56,
-          left: 0,
+          left: isMobile && !sidebarOpen ? -sidebarWidth : 0,
           bottom: 0,
-          width: 220,
+          width: sidebarWidth,
           background: '#000',
           borderRight: '1px solid #222',
           padding: '16px 0',
           overflowY: 'auto',
           zIndex: 99,
+          transition: 'left 0.2s ease',
         }}>
           {NAV_SECTIONS.map((section) => (
             <div key={section.label} style={{ marginBottom: 24 }}>
@@ -196,7 +241,6 @@ export default function CookbookLayout({ children }) {
                       background: isActive ? '#111' : 'transparent',
                       textDecoration: 'none',
                       cursor: 'pointer',
-                      borderRadius: 0,
                     }}
                   >
                     {item.name}
@@ -209,9 +253,9 @@ export default function CookbookLayout({ children }) {
 
         {/* Main Content */}
         <div style={{
-          marginLeft: 220,
+          marginLeft: isMobile ? 0 : sidebarWidth,
           marginTop: 56,
-          padding: 32,
+          padding: isMobile ? 16 : 32,
           minHeight: 'calc(100vh - 56px)',
         }}>
           {children}

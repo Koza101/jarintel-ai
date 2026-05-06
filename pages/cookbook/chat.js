@@ -2,12 +2,27 @@ import React, { useState, useEffect, useRef } from 'react';
 import Head from 'next/head';
 import CookbookLayout, { useCookbook } from '../../components/cookbook/CookbookLayout';
 
+function cleanResponse(text) {
+  if (!text) return '';
+  return text
+    .replace(/^```[\w]*\n?/gm, '')
+    .replace(/\n?```$/gm, '')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/\*([^*]+)\*/g, '$1')
+    .replace(/^---+$/gm, '')
+    .replace(/`([^`]+)`/g, '$1')
+    .trim();
+}
+
 function ChatContent() {
   const { user, getAuthHeaders } = useCookbook();
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
+  const [pendingFile, setPendingFile] = useState(null);
   const messagesEndRef = useRef(null);
+  const fileInputRef = useRef(null);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -52,16 +67,42 @@ function ChatContent() {
     });
   };
 
+  const handleFileSelect = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (file.size > 3 * 1024 * 1024) {
+      alert('File too large. Max 3MB.');
+      return;
+    }
+    setPendingFile(file);
+  };
+
+  const readFileForUpload = (file) => {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const base64 = reader.result.split(',')[1];
+        const ext = file.name.split('.').pop().toLowerCase();
+        let fileType = 'text';
+        let fileMimeType = file.type;
+        if (ext === 'pdf') fileType = 'pdf';
+        else if (['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(ext)) fileType = 'image';
+        resolve({ fileContent: base64, fileName: file.name, fileType, fileMimeType });
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
   const handleSend = async () => {
-    if (!input.trim() || sending) return;
-    const content = input.trim();
+    if ((!input.trim() && !pendingFile) || sending) return;
+    const content = input.trim() || (pendingFile ? `Uploaded file: ${pendingFile.name}` : '');
     setInput('');
     setSending(true);
 
     const userMessage = {
       role: 'user',
       user_email: user.email,
-      content,
+      content: pendingFile ? `${content} [File: ${pendingFile.name}]` : content,
       created_at: new Date().toISOString(),
     };
 
@@ -73,7 +114,7 @@ function ChatContent() {
       await fetch('/api/cookbook/messages', {
         method: 'POST',
         headers,
-        body: JSON.stringify({ role: 'user', content }),
+        body: JSON.stringify({ role: 'user', content: userMessage.content }),
       });
 
       const allMessages = [...messages, userMessage];
@@ -82,15 +123,24 @@ function ChatContent() {
         content: m.content,
       }));
 
+      const chatBody = { messages: contextMessages };
+
+      if (pendingFile) {
+        const fileData = await readFileForUpload(pendingFile);
+        Object.assign(chatBody, fileData);
+        setPendingFile(null);
+        if (fileInputRef.current) fileInputRef.current.value = '';
+      }
+
       const chatRes = await fetch('/api/cookbook/chat', {
         method: 'POST',
         headers,
-        body: JSON.stringify({ messages: contextMessages }),
+        body: JSON.stringify(chatBody),
       });
 
       if (chatRes.ok) {
         const chatData = await chatRes.json();
-        const assistantContent = chatData.response || chatData.content || chatData.message || 'No response.';
+        const assistantContent = cleanResponse(chatData.response || chatData.content || chatData.message || 'No response.');
 
         const assistantMessage = {
           role: 'assistant',
@@ -181,6 +231,8 @@ function ChatContent() {
         justifyContent: 'space-between',
         marginBottom: 16,
         flexShrink: 0,
+        flexWrap: 'wrap',
+        gap: 8,
       }}>
         <h1 style={{
           fontFamily: "'Space Mono', monospace",
@@ -205,10 +257,8 @@ function ChatContent() {
               cursor: messages.length === 0 ? 'default' : 'pointer',
               borderRadius: 3,
             }}
-            onMouseEnter={(e) => { if (messages.length > 0) { e.target.style.color = '#fff'; e.target.style.borderColor = '#555'; } }}
-            onMouseLeave={(e) => { e.target.style.color = messages.length === 0 ? '#555' : '#aaa'; e.target.style.borderColor = '#333'; }}
           >
-            Download MD
+            Download
           </button>
           <button
             onClick={handleClear}
@@ -223,10 +273,8 @@ function ChatContent() {
               cursor: messages.length === 0 ? 'default' : 'pointer',
               borderRadius: 3,
             }}
-            onMouseEnter={(e) => { if (messages.length > 0) { e.target.style.color = '#ff4444'; e.target.style.borderColor = '#ff4444'; } }}
-            onMouseLeave={(e) => { e.target.style.color = messages.length === 0 ? '#555' : '#aaa'; e.target.style.borderColor = '#333'; }}
           >
-            Clear Conversation
+            Clear
           </button>
         </div>
       </div>
@@ -296,7 +344,7 @@ function ChatContent() {
                 whiteSpace: 'pre-wrap',
                 wordBreak: 'break-word',
               }}>
-                {m.content}
+                {isAssistant ? cleanResponse(m.content) : m.content}
               </div>
             </div>
           );
@@ -304,12 +352,59 @@ function ChatContent() {
         <div ref={messagesEndRef} />
       </div>
 
+      {/* Pending file indicator */}
+      {pendingFile && (
+        <div style={{
+          fontFamily: "'Space Mono', monospace",
+          fontSize: 11,
+          color: '#aa7700',
+          marginBottom: 8,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 8,
+        }}>
+          <span>{pendingFile.name} ({(pendingFile.size / 1024).toFixed(0)}KB)</span>
+          <button
+            onClick={() => { setPendingFile(null); if (fileInputRef.current) fileInputRef.current.value = ''; }}
+            style={{ background: 'none', border: 'none', color: '#888', cursor: 'pointer', fontFamily: "'Space Mono', monospace", fontSize: 11 }}
+          >
+            X
+          </button>
+        </div>
+      )}
+
       {/* Input bar */}
       <div style={{
         display: 'flex',
         gap: 8,
         flexShrink: 0,
+        alignItems: 'center',
       }}>
+        <input
+          type="file"
+          ref={fileInputRef}
+          onChange={handleFileSelect}
+          accept=".pdf,.docx,.doc,.txt,.csv,.png,.jpg,.jpeg,.gif"
+          style={{ display: 'none' }}
+        />
+        <button
+          onClick={() => fileInputRef.current?.click()}
+          disabled={sending}
+          style={{
+            background: 'none',
+            border: '1px solid #333',
+            color: '#888',
+            fontSize: 18,
+            cursor: sending ? 'default' : 'pointer',
+            padding: '6px 10px',
+            borderRadius: 4,
+            lineHeight: 1,
+            flexShrink: 0,
+          }}
+          title="Attach file"
+        >
+          +
+        </button>
         <input
           type="text"
           value={input}
@@ -331,20 +426,19 @@ function ChatContent() {
         />
         <button
           onClick={handleSend}
-          disabled={!input.trim() || sending}
+          disabled={(!input.trim() && !pendingFile) || sending}
           style={{
             background: sending ? '#111' : '#1a1a1a',
             border: '1px solid #333',
-            color: !input.trim() || sending ? '#555' : '#fff',
+            color: (!input.trim() && !pendingFile) || sending ? '#555' : '#fff',
             fontFamily: "'Space Mono', monospace",
             fontSize: 12,
             padding: '10px 20px',
-            cursor: !input.trim() || sending ? 'default' : 'pointer',
+            cursor: (!input.trim() && !pendingFile) || sending ? 'default' : 'pointer',
             borderRadius: 4,
             fontWeight: 700,
+            flexShrink: 0,
           }}
-          onMouseEnter={(e) => { if (input.trim() && !sending) { e.target.style.background = '#222'; e.target.style.borderColor = '#555'; } }}
-          onMouseLeave={(e) => { e.target.style.background = sending ? '#111' : '#1a1a1a'; e.target.style.borderColor = '#333'; }}
         >
           {sending ? '...' : 'Send'}
         </button>
@@ -358,6 +452,12 @@ export default function CookbookChat() {
     <CookbookLayout>
       <Head>
         <title>Chat — Cookbook</title>
+        <link rel="manifest" href="/manifest.json" />
+        <meta name="theme-color" content="#000000" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+        <meta name="apple-mobile-web-app-title" content="JAR Cookbook" />
+        <link rel="apple-touch-icon" href="/icon-192.png" />
       </Head>
       <ChatContent />
     </CookbookLayout>

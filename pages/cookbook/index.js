@@ -128,6 +128,12 @@ function DashboardContent() {
     <>
       <Head>
         <title>Dashboard - Cookbook</title>
+        <link rel="manifest" href="/manifest.json" />
+        <meta name="theme-color" content="#000000" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+        <meta name="apple-mobile-web-app-title" content="JAR Cookbook" />
+        <link rel="apple-touch-icon" href="/icon-192.png" />
       </Head>
 
       {/* Welcome Section */}
